@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="CP Cost Compare">
+    <meta name="apple-mobile-web-app-title" content="CP Cost iPad">
     <meta name="theme-color" content="#09090b">
-    <title>CP Carcass Cost Comparator — เปรียบเทียบต้นทุนสุทธิ: จ้างเชือดเอง vs หมูซีก CP</title>
+    <title>CP Carcass Cost Comparator — iPad Edition (เปรียบเทียบต้นทุนสุทธิ)</title>
     <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180">
     <link id="pwa-manifest-link" rel="manifest">
 
@@ -77,7 +77,7 @@
             color: var(--text-primary);
             line-height: 1.45;
             transition: background-color 0.2s ease, color 0.2s ease;
-            padding-bottom: env(safe-area-inset-bottom, 24px);
+            padding-bottom: calc(82px + env(safe-area-inset-bottom, 16px));
         }
 
         .tabular-nums {
@@ -86,7 +86,7 @@
         }
 
         /* =========================================================================
-           2. HEADER & NAVIGATION BAR
+           2. IPAD TOP STATUS HEADER & BOTTOM DOCK BAR
            ========================================================================= */
         .app-header {
             position: sticky;
@@ -209,6 +209,102 @@
         .btn-icon-only {
             width: 44px;
             padding: 0;
+        }
+
+        /* iPad Bottom Floating Tab Dock */
+        .ipad-dock {
+            position: fixed;
+            bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 45;
+            background: rgba(24, 24, 27, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 20px;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            max-width: 96vw;
+        }
+
+        html:not(.dark) .ipad-dock {
+            background: rgba(255, 255, 255, 0.94);
+            border-color: var(--border-strong);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+        }
+
+        .dock-tab {
+            min-height: 44px;
+            padding: 6px 14px;
+            border-radius: 14px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .dock-tab:hover {
+            color: var(--text-primary);
+            background: rgba(128, 128, 128, 0.1);
+        }
+
+        .dock-tab.active {
+            background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
+        }
+
+        /* iPad Touch Numpad Modal */
+        .numpad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .numpad-key {
+            height: 56px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface-2);
+            color: var(--text-primary);
+            font-size: 1.35rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            transition: transform 0.08s ease, background 0.12s ease;
+        }
+
+        .numpad-key:active {
+            transform: scale(0.95);
+            background: rgba(225, 29, 72, 0.16);
+        }
+
+        .numpad-key.confirm {
+            background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+            color: #ffffff;
+            border-color: #e11d48;
+            grid-column: span 3;
+            font-size: 1.05rem;
+        }
+
+        /* Section visibility helper for iPad tab filtering */
+        .ipad-section.hidden-tab {
+            display: none !important;
         }
 
         /* =========================================================================
@@ -838,6 +934,9 @@
             body * {
                 visibility: hidden;
             }
+            .ipad-dock {
+                display: none !important;
+            }
             #print-modal, #a4-sheet, #a4-sheet * {
                 visibility: visible;
             }
@@ -901,13 +1000,17 @@
                 <div>
                     <h1 class="brand-title">
                         CP Carcass Cost Comparator
-                        <span class="brand-badge">OFFLINE & iPAD READY</span>
+                        <span class="brand-badge">iPAD EDITION • OFFLINE PWA</span>
                     </h1>
                     <p class="brand-sub">เปรียบเทียบต้นทุนสุทธิ: หมูเป็นจ้างเชือดเอง (รวมต้นทุนแฝง) vs หมูซีก CP ชั่งหลังเชือด + แถมเลือดสด</p>
                 </div>
             </div>
 
             <div class="header-actions">
+                <button class="btn" onclick="openBackupModal()" title="สำรอง / กู้คืนข้อมูลบน iPad">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>สำรองข้อมูล</span>
+                </button>
                 <button class="btn" onclick="openInstallModal()" title="วิธีติดตั้งลงหน้าจอโฮม iPad">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
                     <span>ติดตั้งลง iPad</span>
@@ -931,7 +1034,7 @@
     <main class="main-container">
 
         <!-- 1. LIVE DECISION VERDICT BANNER -->
-        <section id="verdict-banner" class="verdict-banner cp-wins">
+        <section id="verdict-banner" class="verdict-banner cp-wins ipad-section" data-tab="all compare matrix">
             <div>
                 <div class="verdict-pill" id="verdict-pill">
                     <span>● LIVE DECISION VERDICT</span>
@@ -963,7 +1066,7 @@
         </section>
 
         <!-- 2. TWO-COLUMN REAL-TIME INPUT CONTROLS (SIDE A vs SIDE B) -->
-        <section class="workspace-grid">
+        <section class="workspace-grid ipad-section" data-tab="all compare">
 
             <!-- SIDE A: LIVE PIG + CUSTOM SLAUGHTER -->
             <div class="card">
@@ -1241,7 +1344,7 @@
         </section>
 
         <!-- 3. SIDE-BY-SIDE COST COMPARISON TABLE -->
-        <section class="card">
+        <section class="card ipad-section" data-tab="all table">
             <div class="card-header">
                 <div class="card-title-group">
                     <span class="accent-bar"></span>
@@ -1271,7 +1374,7 @@
         </section>
 
         <!-- 4. VISUAL STACKED BAR CHART & BREAK-EVEN SENSITIVITY MATRIX -->
-        <section class="analytics-grid">
+        <section class="analytics-grid ipad-section" data-tab="all matrix">
             <!-- Stacked Cost Breakdown SVG Chart -->
             <div class="card">
                 <div class="card-header">
@@ -1321,7 +1424,7 @@
         </section>
 
         <!-- 5. DYNAMIC SALES PITCH CARDS FOR CLOSING CUSTOMERS -->
-        <section class="card">
+        <section class="card ipad-section" data-tab="all pitch">
             <div class="card-header">
                 <div class="card-title-group">
                     <span class="accent-bar"></span>
@@ -1336,6 +1439,30 @@
         </section>
 
     </main>
+
+    <!-- iPad Bottom Floating Tab Dock -->
+    <nav class="ipad-dock no-print" aria-label="เมนูนำทางสำหรับ iPad">
+        <button class="dock-tab active" data-target="all" onclick="switchIpadTab('all')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span>ภาพรวมทั้งหมด</span>
+        </button>
+        <button class="dock-tab" data-target="compare" onclick="switchIpadTab('compare')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+            <span>กรอกตัวเลข A / B</span>
+        </button>
+        <button class="dock-tab" data-target="table" onclick="switchIpadTab('table')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
+            <span>ตารางเทียบ 4 รหัส</span>
+        </button>
+        <button class="dock-tab" data-target="matrix" onclick="switchIpadTab('matrix')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>กราฟ & จุดคุ้มทุน</span>
+        </button>
+        <button class="dock-tab" data-target="pitch" onclick="switchIpadTab('pitch')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>สคริปต์ปิดการขาย</span>
+        </button>
+    </nav>
 
     <!-- =========================================================================
          MODAL 1: A4 PRINTABLE PROPOSAL SHEET
@@ -1445,6 +1572,57 @@
             </ol>
             <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
                 <button class="btn btn-primary" onclick="closeInstallModal()">เข้าใจแล้ว</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MODAL 3: IPAD BACKUP / RESTORE JSON MODAL
+         ========================================================================= -->
+    <div id="backup-modal" class="modal-backdrop">
+        <div class="modal-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="margin: 0; font-size: 1.05rem; font-weight: 800;">สำรองและกู้คืนข้อมูล (iPad Files Backup)</h3>
+                <button class="btn btn-icon-only" style="width:36px;height:36px;min-height:36px;" onclick="closeBackupModal()">✕</button>
+            </div>
+            <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0;">
+                บันทึกค่าตั้งต้นราคาหมูเป็น ค่าใช้จ่ายโรงเชือด และราคาหมูซีก CP ทั้ง 4 รหัสลงในแอป <strong>Files</strong> บน iPad หรือนำเข้าไฟล์เดิมกลับมาใช้งาน
+            </p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px;">
+                <button class="btn btn-primary" onclick="exportBackupJson()">ส่งออกไฟล์สำรอง (.JSON)</button>
+                <label class="btn" style="cursor: pointer;">
+                    <span>นำเข้าไฟล์สำรอง (.JSON)</span>
+                    <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)">
+                </label>
+            </div>
+            <div id="backup-status-msg" style="font-size: 0.78rem; color: var(--emerald-500); margin-top: 12px; font-weight: 700;"></div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MODAL 4: IPAD TOUCH NUMPAD MODAL
+         ========================================================================= -->
+    <div id="numpad-modal" class="modal-backdrop">
+        <div class="modal-box" style="max-width: 360px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <span id="numpad-title" style="font-size: 0.85rem; font-weight: 800; color: var(--text-secondary);">กรอกตัวเลข</span>
+                <button class="btn btn-icon-only" style="width:36px;height:36px;min-height:36px;" onclick="closeNumpad()">✕</button>
+            </div>
+            <div id="numpad-display" class="tabular-nums" style="background: var(--bg-input); border: 1.5px solid var(--crimson-600); border-radius: 12px; padding: 12px 16px; font-size: 1.65rem; font-weight: 800; text-align: right; color: var(--text-primary);">0</div>
+            <div class="numpad-grid tabular-nums">
+                <button class="numpad-key" onclick="numpadPress('7')">7</button>
+                <button class="numpad-key" onclick="numpadPress('8')">8</button>
+                <button class="numpad-key" onclick="numpadPress('9')">9</button>
+                <button class="numpad-key" onclick="numpadPress('4')">4</button>
+                <button class="numpad-key" onclick="numpadPress('5')">5</button>
+                <button class="numpad-key" onclick="numpadPress('6')">6</button>
+                <button class="numpad-key" onclick="numpadPress('1')">1</button>
+                <button class="numpad-key" onclick="numpadPress('2')">2</button>
+                <button class="numpad-key" onclick="numpadPress('3')">3</button>
+                <button class="numpad-key" onclick="numpadPress('.')">.</button>
+                <button class="numpad-key" onclick="numpadPress('0')">0</button>
+                <button class="numpad-key" style="color: var(--crimson-500);" onclick="numpadBackspace()">⌫</button>
+                <button class="numpad-key confirm" onclick="numpadConfirm()">ตกลง (Confirm)</button>
             </div>
         </div>
     </div>
@@ -2420,41 +2598,166 @@
         }
 
         // =========================================================================
+        // 5B. IPAD DOCK TABS, JSON BACKUP & TOUCH NUMPAD
+        // =========================================================================
+        function switchIpadTab(tabName) {
+            document.querySelectorAll('.dock-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.target === tabName);
+            });
+            document.querySelectorAll('.ipad-section').forEach(sec => {
+                const allowed = (sec.dataset.tab || 'all').split(' ');
+                sec.classList.toggle('hidden-tab', !allowed.includes(tabName));
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openBackupModal() {
+            document.getElementById('backup-status-msg').textContent = '';
+            document.getElementById('backup-modal').classList.add('open');
+        }
+
+        function closeBackupModal() {
+            document.getElementById('backup-modal').classList.remove('open');
+        }
+
+        function exportBackupJson() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateTag = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `cp-cost-ipad-backup-${dateTag}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            document.getElementById('backup-status-msg').textContent = '✓ ส่งออกไฟล์สำรองข้อมูลเรียบร้อยแล้ว';
+        }
+
+        function importBackupJson(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    state = {
+                        ...DEFAULT_STATE,
+                        ...parsed,
+                        cpPrices: { ...DEFAULT_STATE.cpPrices, ...(parsed.cpPrices || {}) },
+                        cpWeights: { ...DEFAULT_STATE.cpWeights, ...(parsed.cpWeights || {}) },
+                        cpBloodBags: { ...DEFAULT_STATE.cpBloodBags, ...(parsed.cpBloodBags || {}) }
+                    };
+                    saveState();
+                    renderAll();
+                    document.getElementById('backup-status-msg').textContent = '✓ นำเข้าข้อมูลจากไฟล์สำรองสำเร็จ';
+                } catch (err) {
+                    document.getElementById('backup-status-msg').style.color = '#f43f5e';
+                    document.getElementById('backup-status-msg').textContent = '✕ รูปแบบไฟล์ไม่ถูกต้อง กรุณาเลือกไฟล์ .JSON ที่ส่งออกจากแอปนี้';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        let activeNumpadTarget = null;
+        let numpadBuffer = '';
+
+        function openNumpadForInput(inputEl, titleText) {
+            activeNumpadTarget = inputEl;
+            numpadBuffer = String(inputEl.value || '0');
+            document.getElementById('numpad-title').textContent = titleText || 'กรอกตัวเลข';
+            document.getElementById('numpad-display').textContent = numpadBuffer;
+            document.getElementById('numpad-modal').classList.add('open');
+        }
+
+        function closeNumpad() {
+            document.getElementById('numpad-modal').classList.remove('open');
+            activeNumpadTarget = null;
+        }
+
+        function numpadPress(ch) {
+            if (ch === '.' && numpadBuffer.includes('.')) return;
+            if (numpadBuffer === '0' && ch !== '.') {
+                numpadBuffer = ch;
+            } else {
+                numpadBuffer += ch;
+            }
+            document.getElementById('numpad-display').textContent = numpadBuffer;
+        }
+
+        function numpadBackspace() {
+            numpadBuffer = numpadBuffer.length > 1 ? numpadBuffer.slice(0, -1) : '0';
+            document.getElementById('numpad-display').textContent = numpadBuffer;
+        }
+
+        function numpadConfirm() {
+            if (activeNumpadTarget) {
+                activeNumpadTarget.value = numpadBuffer;
+                activeNumpadTarget.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            closeNumpad();
+        }
+
+        // Attach iPad Touch Numpad trigger on double-tap or long-press on any numeric input
+        function bindIpadTouchNumpad() {
+            document.querySelectorAll('input[type="number"]').forEach(inp => {
+                inp.setAttribute('inputmode', 'decimal');
+                let pressTimer = null;
+                inp.addEventListener('touchstart', () => {
+                    pressTimer = setTimeout(() => {
+                        const box = inp.closest('.field-box, .cost-row, .yield-mini-card');
+                        const lbl = box ? box.querySelector('.field-label span, .cost-row-title, .yield-mini-title') : null;
+                        openNumpadForInput(inp, lbl ? lbl.textContent.trim() : 'กรอกตัวเลข');
+                    }, 420);
+                }, { passive: true });
+                inp.addEventListener('touchend', () => clearTimeout(pressTimer));
+                inp.addEventListener('touchmove', () => clearTimeout(pressTimer));
+            });
+        }
+
+        // =========================================================================
         // 6. PWA ICON & MANIFEST GENERATOR (IPAD STANDALONE SUPPORT)
         // =========================================================================
         function setupPwaAssets() {
             try {
                 const canvas = document.createElement('canvas');
-                canvas.width = 180;
-                canvas.height = 180;
+                canvas.width = 512;
+                canvas.height = 512;
                 const ctx = canvas.getContext('2d');
                 if (ctx) {
-                    const grad = ctx.createLinearGradient(0, 0, 180, 180);
-                    grad.addColorStop(0, '#18181b');
+                    const grad = ctx.createLinearGradient(0, 0, 512, 512);
+                    grad.addColorStop(0, '#09090b');
+                    grad.addColorStop(0.55, '#18181b');
                     grad.addColorStop(1, '#be123c');
                     ctx.fillStyle = grad;
-                    ctx.fillRect(0, 0, 180, 180);
+                    ctx.fillRect(0, 0, 512, 512);
+
+                    ctx.strokeStyle = 'rgba(244, 63, 94, 0.5)';
+                    ctx.lineWidth = 12;
+                    ctx.strokeRect(20, 20, 472, 472);
 
                     ctx.fillStyle = '#ffffff';
-                    ctx.font = 'bold 44px sans-serif';
+                    ctx.font = 'bold 124px sans-serif';
                     ctx.textAlign = 'center';
-                    ctx.fillText('CP', 90, 82);
-                    ctx.font = 'bold 20px sans-serif';
+                    ctx.fillText('CP', 256, 235);
+                    ctx.font = 'bold 54px sans-serif';
                     ctx.fillStyle = '#fda4af';
-                    ctx.fillText('COST PRO', 90, 118);
+                    ctx.fillText('COST iPAD', 256, 325);
 
                     const iconUrl = canvas.toDataURL('image/png');
                     const touchLink = document.getElementById('apple-touch-icon-link');
                     if (touchLink) touchLink.href = iconUrl;
 
                     const manifest = {
-                        name: 'CP Carcass Cost Comparator',
-                        short_name: 'CP Cost Pro',
+                        name: 'CP Carcass Cost Comparator (iPad Edition)',
+                        short_name: 'CP Cost iPad',
                         start_url: './',
                         display: 'standalone',
+                        orientation: 'any',
                         background_color: '#09090b',
                         theme_color: '#09090b',
-                        icons: [{ src: iconUrl, sizes: '180x180', type: 'image/png' }]
+                        icons: [
+                            { src: iconUrl, sizes: '180x180', type: 'image/png' },
+                            { src: iconUrl, sizes: '512x512', type: 'image/png' }
+                        ]
                     };
                     const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
                     const manifestLink = document.getElementById('pwa-manifest-link');
@@ -2473,6 +2776,7 @@
         // Initialize application
         window.addEventListener('DOMContentLoaded', () => {
             setupPwaAssets();
+            bindIpadTouchNumpad();
             renderAll();
         });
     </script>
