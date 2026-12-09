@@ -1,0 +1,2480 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CP Cost Compare">
+    <meta name="theme-color" content="#09090b">
+    <title>CP Carcass Cost Comparator — เปรียบเทียบต้นทุนสุทธิ: จ้างเชือดเอง vs หมูซีก CP</title>
+    <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180">
+    <link id="pwa-manifest-link" rel="manifest">
+
+    <style>
+        /* =========================================================================
+           1. DESIGN TOKENS & OFFLINE-FIRST MODERN EXECUTIVE THEME (BLACK / WHITE / CRIMSON)
+           ========================================================================= */
+        :root {
+            --bg-app: #f4f4f5;
+            --bg-surface: #ffffff;
+            --bg-surface-2: #fafafa;
+            --bg-input: #ffffff;
+            --border-color: #e4e4e7;
+            --border-strong: #d4d4d8;
+            --text-primary: #09090b;
+            --text-secondary: #52525b;
+            --text-muted: #71717a;
+
+            --crimson-50: #fff1f2;
+            --crimson-100: #ffe4e6;
+            --crimson-500: #f43f5e;
+            --crimson-600: #e11d48;
+            --crimson-700: #be123c;
+            --crimson-900: #881337;
+
+            --emerald-500: #10b981;
+            --emerald-600: #059669;
+            --amber-500: #f59e0b;
+            --amber-600: #d97706;
+            --sky-500: #0ea5e9;
+            --sky-600: #0284c7;
+
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.14);
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --radius-xl: 18px;
+        }
+
+        html.dark {
+            --bg-app: #09090b;
+            --bg-surface: #121215;
+            --bg-surface-2: #18181c;
+            --bg-input: #09090b;
+            --border-color: #27272a;
+            --border-strong: #3f3f46;
+            --text-primary: #fafafa;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.5);
+            --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.65);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Sarabun", "Sukhumvit Set", "Thonburi", "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            line-height: 1.45;
+            transition: background-color 0.2s ease, color 0.2s ease;
+            padding-bottom: env(safe-area-inset-bottom, 24px);
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum";
+        }
+
+        /* =========================================================================
+           2. HEADER & NAVIGATION BAR
+           ========================================================================= */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(18, 18, 21, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding-top: env(safe-area-inset-top, 0px);
+        }
+
+        html:not(.dark) .app-header {
+            background: rgba(255, 255, 255, 0.92);
+        }
+
+        .header-inner {
+            max-width: 1480px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .brand-badge {
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(225, 29, 72, 0.14);
+            color: #f43f5e;
+            border: 1px solid rgba(225, 29, 72, 0.3);
+            letter-spacing: 0.04em;
+        }
+
+        .brand-sub {
+            margin: 2px 0 0;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            min-height: 44px;
+            padding: 0 14px;
+            border-radius: 11px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface-2);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+
+        .btn:hover {
+            border-color: var(--border-strong);
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+            border-color: #e11d48;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+        }
+
+        .btn-icon-only {
+            width: 44px;
+            padding: 0;
+        }
+
+        /* =========================================================================
+           3. MAIN LAYOUT & CARDS
+           ========================================================================= */
+        .main-container {
+            max-width: 1480px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .card-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .accent-bar {
+            width: 4px;
+            height: 20px;
+            border-radius: 4px;
+            background: var(--crimson-600);
+        }
+
+        .accent-bar.dark {
+            background: #fafafa;
+        }
+        html:not(.dark) .accent-bar.dark {
+            background: #18181b;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 0.98rem;
+            font-weight: 800;
+        }
+
+        /* =========================================================================
+           4. LIVE DECISION VERDICT BANNER
+           ========================================================================= */
+        .verdict-banner {
+            border-radius: var(--radius-xl);
+            padding: 22px 24px;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 20px;
+            align-items: center;
+            box-shadow: var(--shadow-lg);
+            transition: background 0.3s ease;
+        }
+
+        .verdict-banner.cp-wins {
+            background: linear-gradient(135deg, #18181b 0%, #881337 55%, #be123c 100%);
+            border: 1px solid rgba(244, 63, 94, 0.45);
+        }
+
+        .verdict-banner.farm-wins {
+            background: linear-gradient(135deg, #09090b 0%, #1e293b 60%, #0f172a 100%);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+        }
+
+        .verdict-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            margin-bottom: 10px;
+        }
+
+        .verdict-headline {
+            margin: 0;
+            font-size: 1.45rem;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+
+        .verdict-subtext {
+            margin: 6px 0 0;
+            font-size: 0.86rem;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .verdict-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .v-metric-box {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 14px;
+            padding: 12px 14px;
+        }
+
+        .v-metric-label {
+            display: block;
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.72);
+            margin-bottom: 4px;
+        }
+
+        .v-metric-val {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .v-metric-note {
+            display: block;
+            font-size: 0.68rem;
+            color: rgba(255, 255, 255, 0.65);
+            margin-top: 2px;
+        }
+
+        /* =========================================================================
+           5. TWO-COLUMN INPUT WORKSPACE (SIDE A vs SIDE B)
+           ========================================================================= */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .field-box {
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 12px;
+        }
+
+        .field-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        /* Touch-First Stepper Input (- / Input / +) */
+        .stepper-control {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .step-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-size: 1.15rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.12s ease;
+        }
+
+        .step-btn:hover {
+            border-color: var(--crimson-600);
+            color: var(--crimson-600);
+        }
+
+        .step-btn:active {
+            transform: scale(0.94);
+            background: rgba(225, 29, 72, 0.1);
+        }
+
+        .num-input {
+            width: 100%;
+            height: 44px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-weight: 800;
+            text-align: center;
+            padding: 0 8px;
+            transition: border-color 0.15s ease;
+        }
+
+        .num-input:focus {
+            outline: none;
+            border-color: var(--crimson-600);
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.18);
+        }
+
+        .num-input.crimson-text {
+            color: var(--crimson-500);
+        }
+
+        /* Quick Price Preset Chips */
+        .preset-chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .chip-btn {
+            min-height: 34px;
+            padding: 0 10px;
+            border-radius: 8px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+
+        .chip-btn:hover, .chip-btn.active {
+            background: var(--crimson-600);
+            border-color: var(--crimson-600);
+            color: #ffffff;
+        }
+
+        /* Yield Breakdown Mini Strip */
+        .yield-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .yield-mini-card {
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+
+        .yield-mini-title {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .yield-mini-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+        }
+
+        .mini-pct-input {
+            width: 54px;
+            height: 30px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-align: right;
+            padding: 0 5px;
+        }
+
+        /* Cost Items List */
+        .cost-list {
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .cost-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-color);
+        }
+
+        .cost-row.hidden-cost {
+            border-left: 3px solid var(--crimson-600);
+        }
+
+        .cost-row-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tag-hidden {
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: rgba(225, 29, 72, 0.14);
+            color: #f43f5e;
+        }
+
+        .cost-row-desc {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* CP SKU Selector Cards */
+        .sku-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .sku-card {
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface-2);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            position: relative;
+        }
+
+        .sku-card:hover {
+            border-color: var(--border-strong);
+        }
+
+        .sku-card.selected {
+            border-color: var(--crimson-600);
+            background: rgba(225, 29, 72, 0.07);
+            box-shadow: 0 0 0 1px var(--crimson-600);
+        }
+
+        .sku-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .sku-code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+        }
+
+        .sku-card.selected .sku-code {
+            background: var(--crimson-600);
+            color: #ffffff;
+            border-color: var(--crimson-600);
+        }
+
+        .sku-bonus-tag {
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: rgba(16, 185, 129, 0.14);
+            color: var(--emerald-500);
+        }
+
+        .sku-name {
+            font-size: 0.84rem;
+            font-weight: 800;
+            margin: 0 0 4px;
+        }
+
+        .sku-meta {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        /* =========================================================================
+           6. TABLES & ANALYTICS
+           ========================================================================= */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 780px;
+            font-size: 0.84rem;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--bg-surface-2);
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--text-secondary);
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr.highlight-cp {
+            background: rgba(225, 29, 72, 0.07);
+        }
+
+        tr.highlight-breakeven {
+            background: rgba(245, 158, 11, 0.12);
+        }
+
+        .badge-win {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+        }
+
+        .badge-cp {
+            background: rgba(225, 29, 72, 0.16);
+            color: #f43f5e;
+        }
+
+        .badge-farm {
+            background: rgba(16, 185, 129, 0.16);
+            color: #10b981;
+        }
+
+        .badge-even {
+            background: rgba(245, 158, 11, 0.18);
+            color: #f59e0b;
+        }
+
+        /* Analytics Two-Column Grid */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 20px;
+        }
+
+        /* Sales Pitch Cards */
+        .pitch-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .pitch-card {
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px;
+            position: relative;
+        }
+
+        .pitch-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--crimson-600);
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .pitch-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            margin: 0 0 6px;
+        }
+
+        .pitch-body {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* =========================================================================
+           7. MODALS (A4 PRINT SHEET & IPAD INSTALL GUIDE)
+           ========================================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            max-width: 540px;
+            width: 100%;
+            padding: 24px;
+            margin: auto;
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* A4 Print Preview Container */
+        .a4-wrapper {
+            width: 100%;
+            max-width: 210mm;
+            margin: auto;
+        }
+
+        .a4-toolbar {
+            background: #18181b;
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: 14px 14px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border: 1px solid #3f3f46;
+        }
+
+        .a4-paper {
+            background: #ffffff;
+            color: #09090b;
+            padding: 24px 28px;
+            border-radius: 0 0 14px 14px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .a4-paper table {
+            min-width: 100%;
+            font-size: 11px;
+        }
+
+        .a4-paper th, .a4-paper td {
+            padding: 6px 8px;
+            border: 1px solid #d4d4d8;
+            color: #09090b;
+        }
+
+        .a4-paper th {
+            background: #f4f4f5;
+            color: #18181b;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-modal, #a4-sheet, #a4-sheet * {
+                visibility: visible;
+            }
+            #print-modal {
+                position: fixed !important;
+                inset: 0 !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #a4-sheet {
+                box-shadow: none !important;
+                padding: 0 !important;
+                border-radius: 0 !important;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 10mm 12mm;
+            }
+        }
+
+        /* =========================================================================
+           8. RESPONSIVE BREAKPOINTS (IPAD & MOBILE)
+           ========================================================================= */
+        @media (max-width: 1100px) {
+            .verdict-banner {
+                grid-template-columns: 1fr;
+            }
+            .workspace-grid, .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .form-grid-2, .sku-grid, .pitch-grid {
+                grid-template-columns: 1fr;
+            }
+            .yield-strip {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .verdict-metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation Header -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand-group">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3v18"/><path d="M3 7h18"/><path d="M5 7l-2 6h6l-2-6"/><path d="M19 7l-2 6h6l-2-6"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">
+                        CP Carcass Cost Comparator
+                        <span class="brand-badge">OFFLINE & iPAD READY</span>
+                    </h1>
+                    <p class="brand-sub">เปรียบเทียบต้นทุนสุทธิ: หมูเป็นจ้างเชือดเอง (รวมต้นทุนแฝง) vs หมูซีก CP ชั่งหลังเชือด + แถมเลือดสด</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button class="btn" onclick="openInstallModal()" title="วิธีติดตั้งลงหน้าจอโฮม iPad">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                    <span>ติดตั้งลง iPad</span>
+                </button>
+                <button class="btn" onclick="resetDefaults()" title="รีเซ็ตค่ามาตรฐานทั้งหมด">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    <span>รีเซ็ตค่ามาตรฐาน</span>
+                </button>
+                <button class="btn btn-primary" onclick="openPrintModal()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                    <span>พิมพ์ใบเสนอเทียบต้นทุน (A4)</span>
+                </button>
+                <button class="btn btn-icon-only" onclick="toggleTheme()" title="สลับโหมดสี Dark / Light" aria-label="สลับโหมดสี">
+                    <svg id="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Application Workspace -->
+    <main class="main-container">
+
+        <!-- 1. LIVE DECISION VERDICT BANNER -->
+        <section id="verdict-banner" class="verdict-banner cp-wins">
+            <div>
+                <div class="verdict-pill" id="verdict-pill">
+                    <span>● LIVE DECISION VERDICT</span>
+                </div>
+                <h2 class="verdict-headline" id="verdict-headline">
+                    กำลังประมวลผลจุดคุ้มทุน...
+                </h2>
+                <p class="verdict-subtext" id="verdict-subtext">
+                    เปรียบเทียบต้นทุนสุทธิหลังหักมูลค่าของแถมเลือดสดและค่าใช้จ่ายแฝงโรงเชือดครบทุกรายการ
+                </p>
+            </div>
+            <div class="verdict-metrics tabular-nums">
+                <div class="v-metric-box">
+                    <span class="v-metric-label">ผลต่างสุทธิต่อตัว (110 กก.)</span>
+                    <span class="v-metric-val" id="v-diff-pig">0.00 ฿</span>
+                    <span class="v-metric-note" id="v-diff-pig-note">-</span>
+                </div>
+                <div class="v-metric-box">
+                    <span class="v-metric-label">ผลต่างต้นทุนเฉลี่ยต่อ กก.</span>
+                    <span class="v-metric-val" id="v-diff-kg">0.00 ฿/กก.</span>
+                    <span class="v-metric-note" id="v-diff-kg-note">เทียบฐานซากสเปกเดียวกัน</span>
+                </div>
+                <div class="v-metric-box">
+                    <span class="v-metric-label">จุดคุ้มทุนราคาหมูเป็นหน้าฟาร์ม</span>
+                    <span class="v-metric-val" style="color: #fbbf24;" id="v-breakeven-farm">67.09 ฿/กก.</span>
+                    <span class="v-metric-note" id="v-breakeven-note">หมูเป็นสูงกว่านี้ = ซื้อ CP คุ้มกว่า</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. TWO-COLUMN REAL-TIME INPUT CONTROLS (SIDE A vs SIDE B) -->
+        <section class="workspace-grid">
+
+            <!-- SIDE A: LIVE PIG + CUSTOM SLAUGHTER -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="accent-bar dark"></span>
+                        <h3 class="card-title">ฝั่ง A: หมูเป็นจ้างเชือดเอง (Live Pig + Custom Slaughter)</h3>
+                    </div>
+                    <span class="brand-badge" style="background: rgba(113,113,122,0.15); color: var(--text-secondary); border-color: var(--border-color);">
+                        คิดเงินจากน้ำหนักมีชีวิตหน้าฟาร์ม
+                    </span>
+                </div>
+
+                <!-- Live Weight & Farmgate Price -->
+                <div class="form-grid-2">
+                    <div class="field-box">
+                        <div class="field-label">
+                            <span>น้ำหนักหมูเป็นหน้าฟาร์ม (กก.)</span>
+                            <span style="color: var(--text-muted);">Live Weight</span>
+                        </div>
+                        <div class="stepper-control">
+                            <button class="step-btn" onclick="adjustField('liveWeight', -1)">−</button>
+                            <input type="number" step="0.5" min="50" max="200" id="inp-liveWeight" class="num-input tabular-nums" oninput="onInputChange('liveWeight', this.value)">
+                            <button class="step-btn" onclick="adjustField('liveWeight', 1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="field-box">
+                        <div class="field-label">
+                            <span>ราคาหมูเป็นหน้าฟาร์ม (บาท/กก.)</span>
+                            <span style="color: var(--crimson-500);">Farmgate</span>
+                        </div>
+                        <div class="stepper-control">
+                            <button class="step-btn" onclick="adjustField('farmPrice', -0.5)">−</button>
+                            <input type="number" step="0.5" min="20" max="150" id="inp-farmPrice" class="num-input crimson-text tabular-nums" oninput="onInputChange('farmPrice', this.value)">
+                            <button class="step-btn" onclick="adjustField('farmPrice', 0.5)">+</button>
+                        </div>
+                        <div class="preset-chips" id="farm-price-presets">
+                            <button class="chip-btn" onclick="setFarmPrice(60)">60 ฿</button>
+                            <button class="chip-btn" onclick="setFarmPrice(64)">64 ฿</button>
+                            <button class="chip-btn" onclick="setFarmPrice(67)">67 ฿</button>
+                            <button class="chip-btn" onclick="setFarmPrice(68)">68 ฿</button>
+                            <button class="chip-btn" onclick="setFarmPrice(70)">70 ฿</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slaughter Yield % Breakdown -->
+                <div class="yield-strip tabular-nums">
+                    <div class="yield-mini-card">
+                        <span class="yield-mini-title">เนื้อซากไม่รวมหัวเครื่องใน</span>
+                        <div class="yield-mini-row">
+                            <input type="number" step="0.1" id="inp-carcassYieldPct" class="mini-pct-input" oninput="onYieldPctChange('carcassYieldPct', this.value)">
+                            <span style="font-size: 0.72rem; font-weight: 800;" id="lbl-carcassWt">84.70 กก.</span>
+                        </div>
+                    </div>
+                    <div class="yield-mini-card">
+                        <span class="yield-mini-title">หัวและเครื่องในรวม</span>
+                        <div class="yield-mini-row">
+                            <input type="number" step="0.1" id="inp-offalYieldPct" class="mini-pct-input" oninput="onYieldPctChange('offalYieldPct', this.value)">
+                            <span style="font-size: 0.72rem; font-weight: 800;" id="lbl-offalWt">17.60 กก.</span>
+                        </div>
+                    </div>
+                    <div class="yield-mini-card">
+                        <span class="yield-mini-title">เลือดสดที่รองได้</span>
+                        <div class="yield-mini-row">
+                            <input type="number" step="0.1" id="inp-bloodYieldPct" class="mini-pct-input" oninput="onYieldPctChange('bloodYieldPct', this.value)">
+                            <span style="font-size: 0.72rem; font-weight: 800;" id="lbl-bloodWt">3.52 กก.</span>
+                        </div>
+                    </div>
+                    <div class="yield-mini-card">
+                        <span class="yield-mini-title">สูญเสีย (ขน/กีบ/ระเหย)</span>
+                        <div class="yield-mini-row">
+                            <span style="font-size: 0.76rem; font-weight: 800; color: var(--crimson-500);" id="lbl-lossPct">3.8%</span>
+                            <span style="font-size: 0.72rem; font-weight: 800; color: var(--crimson-500);" id="lbl-lossWt">4.18 กก.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Operating & Hidden Costs List (5 Items) -->
+                <div class="cost-list tabular-nums">
+                    <div class="cost-row">
+                        <div>
+                            <div class="cost-row-title">1. ค่าขนส่งหมูเป็นเข้าโรงเชือด (บาท/ตัว)</div>
+                            <div class="cost-row-desc">ค่าน้ำมันรถคอก ค่าแรงจับหมูขึ้น-ลงรถ</div>
+                        </div>
+                        <div class="stepper-control" style="width: 156px;">
+                            <button class="step-btn" style="width:38px;height:38px;" onclick="adjustField('transportCost', -10)">−</button>
+                            <input type="number" step="10" min="0" id="inp-transportCost" class="num-input" style="height:38px;font-size:0.9rem;" oninput="onInputChange('transportCost', this.value)">
+                            <button class="step-btn" style="width:38px;height:38px;" onclick="adjustField('transportCost', 10)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="cost-row">
+                        <div>
+                            <div class="cost-row-title">2. ค่าจ้างเชือด + ล้างเครื่องใน + ค่าธรรมเนียมโรงฆ่าสัตว์</div>
+                            <div class="cost-row-desc">ค่าบริการโรงเชือดมาตรฐานต่อสุกร 1 ตัว</div>
+                        </div>
+                        <div class="stepper-control" style="width: 156px;">
+                            <button class="step-btn" style="width:38px;height:38px;" onclick="adjustField('slaughterFee', -10)">−</button>
+                            <input type="number" step="10" min="0" id="inp-slaughterFee" class="num-input" style="height:38px;font-size:0.9rem;" oninput="onInputChange('slaughterFee', this.value)">
+                            <button class="step-btn" style="width:38px;height:38px;" onclick="adjustField('slaughterFee', 10)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="cost-row">
+                        <div>
+                            <div class="cost-row-title">3. ค่าน้ำแข็งแช่ซาก/เครื่องใน + ถุงบรรจุ</div>
+                            <div class="cost-row-desc">รักษาอุณหภูมิซากอุ่นระหว่างขนกลับร้าน</div>
+                        </div>
+                        <div class="stepper-control" style="width: 156px;">
+                            <button class="step-btn" style="width:38px;height:38px;" onclick="adjustField('icePackCost', -10)">−</button>
+                            <input type="number" step="10" min="0" id="inp-icePackCost" class="num-input" style="height:38px;font-size:0.9rem;" oninput="onInputChange('icePackCost', this.value)">
+                            <button class="step-btn" style="width:38px;height:38px;" onclick="adjustField('icePackCost', 10)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="cost-row hidden-cost">
+                        <div>
+                            <div class="cost-row-title">
+                                4. ต้นทุนแฝง: น้ำหนักหายระหว่างขนส่ง (Shrinkage %)
+                                <span class="tag-hidden">HIDDEN COST</span>
+                            </div>
+                            <div class="cost-row-desc" id="lbl-shrinkageDesc">หมูเครียด/ขับถ่ายระหว่างเดินทาง 1.0% = มูลค่าสูญเสีย 70.40 ฿</div>
+                        </div>
+                        <div class="stepper-control" style="width: 156px;">
+                            <button class="step-btn" style="width:38px;height:38px;" onclick="adjustField('shrinkagePct', -0.2)">−</button>
+                            <input type="number" step="0.1" min="0" max="10" id="inp-shrinkagePct" class="num-input crimson-text" style="height:38px;font-size:0.9rem;" oninput="onInputChange('shrinkagePct', this.value)">
+                            <button class="step-btn" style="width:38px;height:38px;" onclick="adjustField('shrinkagePct', 0.2)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="cost-row hidden-cost">
+                        <div>
+                            <div class="cost-row-title">
+                                5. ต้นทุนแฝง: ความเสี่ยงซากช้ำ / เครื่องในแตก / ตกเกรด
+                                <span class="tag-hidden">HIDDEN RISK</span>
+                            </div>
+                            <div class="cost-row-desc">ความเสี่ยงที่ผู้จ้างเชือดต้องแบกรับภาระขาดทุนเอง 100%</div>
+                        </div>
+                        <div class="stepper-control" style="width: 156px;">
+                            <button class="step-btn" style="width:38px;height:38px;" onclick="adjustField('riskCost', -10)">−</button>
+                            <input type="number" step="10" min="0" id="inp-riskCost" class="num-input crimson-text" style="height:38px;font-size:0.9rem;" oninput="onInputChange('riskCost', this.value)">
+                            <button class="step-btn" style="width:38px;height:38px;" onclick="adjustField('riskCost', 10)">+</button>
+                        </div>
+                    </div>
+
+                    <!-- Offal Offset Credit for Carcass-Only Comparison -->
+                    <div class="cost-row" style="background: rgba(14, 165, 233, 0.06); border-color: rgba(14, 165, 233, 0.25);">
+                        <div>
+                            <div class="cost-row-title" style="color: var(--sky-500);">มูลค่าชดเชยหัว+เครื่องใน (บาท/กก.)</div>
+                            <div class="cost-row-desc" id="lbl-offalOffsetDesc">ใช้หักออกเมื่อเทียบเฉพาะเนื้อซาก (17.60 กก. = 779.86 ฿)</div>
+                        </div>
+                        <div class="stepper-control" style="width: 156px;">
+                            <button class="step-btn" style="width:38px;height:38px;" onclick="adjustField('offalOffsetPerKg', -1)">−</button>
+                            <input type="number" step="0.5" min="0" id="inp-offalOffsetPerKg" class="num-input" style="height:38px;font-size:0.9rem;color:var(--sky-500);" oninput="onInputChange('offalOffsetPerKg', this.value)">
+                            <button class="step-btn" style="width:38px;height:38px;" onclick="adjustField('offalOffsetPerKg', 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIDE B: CP CARCASS (POST-SLAUGHTER WEIGHT + FREE BLOOD BONUS) -->
+            <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <span class="accent-bar"></span>
+                            <h3 class="card-title">ฝั่ง B: หมูซีก CP (ชั่งหลังเชือด + แถมเลือดสดฟรี)</h3>
+                        </div>
+                        <span class="brand-badge">NO SLAUGHTER LOSS</span>
+                    </div>
+
+                    <!-- 4 CP SKU Cards -->
+                    <div class="sku-grid" id="cp-sku-grid">
+                        <!-- Rendered dynamically -->
+                    </div>
+
+                    <!-- Post-Slaughter Spec Highlight Banner -->
+                    <div style="margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                        <div style="font-size: 0.76rem; font-weight: 800; color: var(--emerald-500);">
+                            ✓ สเปกมาตรฐาน CP: ชั่งน้ำหนักสินค้าจริงหลังเชือด (น้ำหนักสูญเสียขณะเชือด = 0.00 กก.)
+                        </div>
+                        <span class="sku-bonus-tag" id="lbl-skuSpecBannerTag">แถมเลือดสดฟรี 2 ถุง/ตัว</span>
+                    </div>
+
+                    <!-- Selected CP SKU Price, Actual Post-Slaughter Weight & Free Blood Bonus Controls -->
+                    <div class="form-grid-2" style="margin-top: 12px;">
+                        <div class="field-box">
+                            <div class="field-label">
+                                <span>ราคาหมูซีก CP ที่เลือก (บาท/กก.)</span>
+                                <span id="lbl-selectedSkuCode" style="color: var(--crimson-500); font-weight: 800;">23109454</span>
+                            </div>
+                            <div class="stepper-control">
+                                <button class="step-btn" onclick="adjustSelectedCpPrice(-0.5)">−</button>
+                                <input type="number" step="0.5" min="20" max="200" id="inp-cpSelectedPrice" class="num-input crimson-text tabular-nums" oninput="onCpPriceChange(this.value)">
+                                <button class="step-btn" onclick="adjustSelectedCpPrice(0.5)">+</button>
+                            </div>
+                            <div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 8px;" id="lbl-cpPriceBaseNote">
+                                คิดจากน้ำหนักสินค้าจริงหลังเชือด (ไม่รวมขน/กีบ/น้ำระเหย)
+                            </div>
+                        </div>
+
+                        <div class="field-box">
+                            <div class="field-label">
+                                <span>น้ำหนักรับจริงหลังเชือด (กก.)</span>
+                                <span style="color: var(--emerald-500); font-weight: 800;">สูญเสีย 0.00 กก.</span>
+                            </div>
+                            <div class="stepper-control">
+                                <button class="step-btn" onclick="adjustSelectedCpWeight(-0.5)">−</button>
+                                <input type="number" step="0.05" min="10" max="200" id="inp-cpSelectedWeight" class="num-input tabular-nums" oninput="onCpWeightChange(this.value)">
+                                <button class="step-btn" onclick="adjustSelectedCpWeight(0.5)">+</button>
+                            </div>
+                            <div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 8px;" id="lbl-cpWeightBasisDesc">
+                                น้ำหนักชั่งจริงหลังเชือด 102.30 กก. (รวมหัวและเครื่องใน)
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2" style="margin-top: 12px;">
+                        <div class="field-box" style="border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.05);">
+                            <div class="field-label">
+                                <span style="color: var(--emerald-500);">จำนวนของแถมเลือดสดฟรี (ถุง)</span>
+                                <span id="lbl-bloodBagUnitLabel" style="color: var(--emerald-500); font-weight: 800;">2 ถุง/ตัว</span>
+                            </div>
+                            <div class="stepper-control">
+                                <button class="step-btn" onclick="adjustSelectedBloodBags(-1)">−</button>
+                                <input type="number" step="1" min="0" max="10" id="inp-cpSelectedBloodBags" class="num-input tabular-nums" style="color: var(--emerald-500);" oninput="onCpBloodBagsChange(this.value)">
+                                <button class="step-btn" onclick="adjustSelectedBloodBags(1)">+</button>
+                            </div>
+                            <div style="font-size: 0.72rem; color: var(--text-secondary); margin-top: 8px;" id="lbl-bloodEquivNote">
+                                แถมเลือดสดฟรี 2 ถุงต่อหมู 1 ตัว (1 ถุงต่อ 1 ซีก)
+                            </div>
+                        </div>
+
+                        <div class="field-box" style="border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.05);">
+                            <div class="field-label">
+                                <span style="color: var(--emerald-500);">มูลค่าเลือดสดแถมฟรี (บาท/ถุง)</span>
+                                <span id="lbl-bloodBagCount" style="color: var(--emerald-500); font-weight: 800;">2 ถุง/ตัว</span>
+                            </div>
+                            <div class="stepper-control">
+                                <button class="step-btn" onclick="adjustField('bloodBagValue', -1)">−</button>
+                                <input type="number" step="1" min="0" max="100" id="inp-bloodBagValue" class="num-input tabular-nums" style="color: var(--emerald-500);" oninput="onInputChange('bloodBagValue', this.value)">
+                                <button class="step-btn" onclick="adjustField('bloodBagValue', 1)">+</button>
+                            </div>
+                            <div style="font-size: 0.72rem; color: var(--emerald-500); font-weight: 700; margin-top: 8px;" id="lbl-bloodBonusTotal">
+                                มูลค่าของแถมลดต้นทุนทันที: -30.00 บาท/ตัว
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Comparison Box inside Side B -->
+                <div style="margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: var(--bg-surface-2); border: 1px solid var(--border-color);" class="tabular-nums">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <span style="font-size: 0.8rem; font-weight: 800;">สรุปต้นทุนหมูซีก CP รหัสที่เลือก (เทียบฐานเต็มตัว 110 กก.)</span>
+                        <span id="lbl-cpSkuModeBadge" class="badge-win badge-cp">รวมหัว+เครื่องใน</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 0.78rem;">
+                        <div>
+                            <span style="color: var(--text-secondary); display: block;">ยอดจ่ายตามน้ำหนักจริง</span>
+                            <strong style="font-size: 1rem;" id="lbl-cpGrossCost">7,979.40 ฿</strong>
+                        </div>
+                        <div>
+                            <span style="color: var(--emerald-500); display: block;">หักของแถมเลือดสดฟรี</span>
+                            <strong style="font-size: 1rem; color: var(--emerald-500);" id="lbl-cpBloodDeduction">-30.00 ฿</strong>
+                        </div>
+                        <div>
+                            <span style="color: var(--crimson-500); display: block;">ต้นทุนสุทธิหลังหักแถม</span>
+                            <strong style="font-size: 1.05rem; color: var(--crimson-500);" id="lbl-cpNetCost">7,949.40 ฿</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. SIDE-BY-SIDE COST COMPARISON TABLE -->
+        <section class="card">
+            <div class="card-header">
+                <div class="card-title-group">
+                    <span class="accent-bar"></span>
+                    <h3 class="card-title">ตารางเปรียบเทียบต้นทุนสุทธิแบบตัวต่อตัว: จ้างเชือดเอง vs หมูซีก CP ทุกรหัส</h3>
+                </div>
+                <span style="font-size: 0.76rem; color: var(--text-secondary);" id="lbl-tableLiveBasis">
+                    คำนวณบนฐานหมูเป็น 110.00 กก. (เนื้อซาก 84.70 กก. + หัว/เครื่องใน 17.60 กก.)
+                </span>
+            </div>
+
+            <div class="table-wrap tabular-nums">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 24%;">รายการเปรียบเทียบ</th>
+                            <th class="text-right" style="width: 19%;">จ้างเชือดเอง<br><span style="font-weight: 500; font-size: 0.68rem;" id="th-farm-sub">(หมูเป็น 64.00 ฿/กก.)</span></th>
+                            <th class="text-right" style="width: 19%;">CP 23109454<br><span style="font-weight: 500; font-size: 0.68rem;">หมูชำแหละซี่โครงรวมหัวเครื่องใน#3</span></th>
+                            <th class="text-right" style="width: 19%;">CP 23109455<br><span style="font-weight: 500; font-size: 0.68rem;">หมูชำแหละซี่โครงไม่รวมหัวเครื่องใน#3</span></th>
+                            <th class="text-right" style="width: 19%;">CP 23082165<br><span style="font-weight: 500; font-size: 0.68rem;">สุกร 1 ซีก #3 (1 ซีก / เต็มตัว)</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparison-tbody">
+                        <!-- Rendered dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4. VISUAL STACKED BAR CHART & BREAK-EVEN SENSITIVITY MATRIX -->
+        <section class="analytics-grid">
+            <!-- Stacked Cost Breakdown SVG Chart -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="accent-bar dark"></span>
+                        <h3 class="card-title">โครงสร้างต้นทุนสุทธิต่อตัว (บาท/ตัว)</h3>
+                    </div>
+                </div>
+                <div id="stacked-chart-container" style="width: 100%; min-height: 280px;">
+                    <!-- Pure SVG Chart rendered here -->
+                </div>
+                <div style="display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: 12px; font-size: 0.74rem; color: var(--text-secondary);">
+                    <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 10px; height: 10px; border-radius: 3px; background: #52525b;"></span> ค่าตัวหมู / ค่าซาก CP</span>
+                    <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 10px; height: 10px; border-radius: 3px; background: #f59e0b;"></span> ค่าเชือด + ขนส่ง + น้ำแข็ง</span>
+                    <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 10px; height: 10px; border-radius: 3px; background: #e11d48;"></span> ต้นทุนแฝง (Shrinkage + ความเสี่ยง)</span>
+                    <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 10px; height: 10px; border-radius: 3px; background: #10b981;"></span> หักของแถมเลือดสดฟรี</span>
+                </div>
+            </div>
+
+            <!-- Break-Even Sensitivity Matrix -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="accent-bar"></span>
+                        <h3 class="card-title">ตารางจุดตัดสินใจซื้อตามราคาหมูเป็นหน้าฟาร์ม (Break-even Matrix)</h3>
+                    </div>
+                    <span class="brand-badge" id="badge-matrix-sku">เทียบ CP 23109454</span>
+                </div>
+
+                <div class="table-wrap tabular-nums">
+                    <table style="min-width: 600px;">
+                        <thead>
+                            <tr>
+                                <th>ราคาหมูเป็นหน้าฟาร์ม</th>
+                                <th class="text-right">ต้นทุนรวมจ้างเชือด</th>
+                                <th class="text-right">เฉลี่ย/กก. (สเปกเทียบ)</th>
+                                <th class="text-right" id="th-matrix-cp">เทียบ CP ที่เลือก</th>
+                                <th class="text-center">คำแนะนำการตัดสินใจ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="matrix-tbody">
+                            <!-- Rendered dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. DYNAMIC SALES PITCH CARDS FOR CLOSING CUSTOMERS -->
+        <section class="card">
+            <div class="card-header">
+                <div class="card-title-group">
+                    <span class="accent-bar"></span>
+                    <h3 class="card-title">จุดขายสำคัญสำหรับปิดการขายลูกค้าหน้างาน (Dynamic Sales Pitch)</h3>
+                </div>
+                <span style="font-size: 0.74rem; color: var(--text-secondary);">อัปเดตตัวเลขอัตโนมัติตามราคาที่กรอกด้านบน</span>
+            </div>
+
+            <div class="pitch-grid tabular-nums" id="sales-pitch-grid">
+                <!-- Rendered dynamically -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================================
+         MODAL 1: A4 PRINTABLE PROPOSAL SHEET
+         ========================================================================= -->
+    <div id="print-modal" class="modal-backdrop">
+        <div class="a4-wrapper">
+            <div class="a4-toolbar no-print">
+                <span style="font-size: 0.85rem; font-weight: 700;">ตัวอย่างใบเสนอเปรียบเทียบต้นทุนสำหรับลูกค้า (ขนาด A4 แนวตั้ง 1 หน้า)</span>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-primary" style="min-height: 36px;" onclick="window.print()">สั่งพิมพ์ / บันทึก PDF</button>
+                    <button class="btn" style="min-height: 36px; background: #27272a; color: #fff; border-color: #3f3f46;" onclick="closePrintModal()">ปิดหน้าต่าง</button>
+                </div>
+            </div>
+
+            <div id="a4-sheet" class="a4-paper tabular-nums">
+                <!-- Header -->
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #09090b; padding-bottom: 10px; margin-bottom: 14px;">
+                    <div>
+                        <span style="background: #e11d48; color: #fff; font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 4px; letter-spacing: 0.05em;">COST COMPARISON PROPOSAL</span>
+                        <h2 style="margin: 4px 0 2px; font-size: 16px; font-weight: 800;">ใบวิเคราะห์เปรียบเทียบต้นทุนสุทธิ: หมูเป็นจ้างเชือดเอง vs หมูซีก CP</h2>
+                        <p style="margin: 0; font-size: 11px; color: #52525b;" id="doc-sub-info">ฐานคำนวณหมูเป็น 110.00 กก. เปรียบเทียบกับหมูซีก CP ชั่งน้ำหนักจริงหลังเชือด + แถมเลือดสดฟรี</p>
+                    </div>
+                    <div style="text-align: right; font-size: 10px; color: #52525b;">
+                        <div style="font-weight: 800; color: #09090b;" id="doc-date">วันที่: -</div>
+                        <div id="doc-farm-basis">หมูเป็นหน้าฟาร์ม: 64.00 บ./กก.</div>
+                        <div id="doc-cp-basis" style="color: #be123c; font-weight: 700;">CP รหัส 23109454: 78.00 บ./กก.</div>
+                    </div>
+                </div>
+
+                <!-- Executive Verdict Box -->
+                <div style="background: #fafafa; border: 1.5px solid #e11d48; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                    <div>
+                        <div style="font-size: 10px; font-weight: 800; color: #e11d48;">สรุปผลการวิเคราะห์ความคุ้มค่า</div>
+                        <div style="font-size: 13px; font-weight: 800; color: #09090b; margin-top: 2px;" id="doc-verdict-title">-</div>
+                        <div style="font-size: 10px; color: #52525b; margin-top: 2px;" id="doc-verdict-detail">-</div>
+                    </div>
+                    <div style="text-align: right; background: #fff1f2; padding: 6px 12px; border-radius: 6px; border: 1px solid #fecdd3; flex-shrink: 0;">
+                        <div style="font-size: 9px; font-weight: 700; color: #9f1239;">จุดคุ้มทุนหมูเป็นหน้าฟาร์ม</div>
+                        <div style="font-size: 15px; font-weight: 800; color: #be123c;" id="doc-breakeven">67.09 บ./กก.</div>
+                    </div>
+                </div>
+
+                <!-- Table 1: Side by Side -->
+                <div style="font-size: 11px; font-weight: 800; margin-bottom: 5px;">1. ตารางแจกแจงต้นทุนสุทธิและต้นทุนแฝง (ต่อสุกร 1 ตัว)</div>
+                <table style="margin-bottom: 14px;">
+                    <thead>
+                        <tr>
+                            <th style="width: 28%;">รายการต้นทุน / ผลผลิต</th>
+                            <th class="text-right" style="width: 18%;">จ้างเชือดเอง</th>
+                            <th class="text-right" style="width: 18%;">CP 23109454<br>(รวมหัวเครื่องใน#3)</th>
+                            <th class="text-right" style="width: 18%;">CP 23109455<br>(ไม่รวมหัวเครื่องใน#3)</th>
+                            <th class="text-right" style="width: 18%;">CP 23082165<br>(สุกร 1 ซีก #3)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="doc-comp-tbody"></tbody>
+                </table>
+
+                <!-- Table 2: Sensitivity Matrix -->
+                <div style="font-size: 11px; font-weight: 800; margin-bottom: 5px;" id="doc-matrix-title">2. ตารางเปรียบเทียบจุดตัดสินใจซื้อตามราคาหมูเป็นหน้าฟาร์มรายวัน</div>
+                <table style="margin-bottom: 14px;">
+                    <thead>
+                        <tr>
+                            <th>ราคาหมูเป็นหน้าฟาร์ม</th>
+                            <th class="text-right">ต้นทุนรวมจ้างเชือด</th>
+                            <th class="text-right">ต้นทุนเฉลี่ย/กก.</th>
+                            <th class="text-right">ส่วนต่างเทียบ CP ที่เลือก</th>
+                            <th class="text-center">ความคุ้มค่า</th>
+                        </tr>
+                    </thead>
+                    <tbody id="doc-matrix-tbody"></tbody>
+                </table>
+
+                <!-- Key Selling Points -->
+                <div style="border-top: 1.5px solid #09090b; padding-top: 10px; font-size: 10px; color: #3f3f46; display: flex; justify-content: space-between; gap: 16px;">
+                    <div>
+                        <strong style="color: #09090b;">ข้อได้เปรียบหลักของหมูซีก CP:</strong>
+                        <div>• ชั่งน้ำหนักจากเนื้อซากจริงหลังเชือด ไม่ต้องแบกรับค่าน้ำหนักสูญเสียขณะเชือด (ขน กีบ เลือด น้ำระเหย ~7%–8%)</div>
+                        <div>• ไม่มีค่าใช้จ่ายแฝงโรงเชือด ค่ารถขนส่งหมูเป็น ค่าน้ำแข็ง และไม่ต้องเสี่ยงซากช้ำหรือเครื่องในแตก</div>
+                        <div>• แถมเลือดสดฟรี 2 ถุงต่อตัว (1 ถุงต่อซีก) นำไปจำหน่ายสร้างกำไรเพิ่มได้ทันที</div>
+                    </div>
+                    <div style="text-align: center; flex-shrink: 0; padding-top: 14px;">
+                        <div style="width: 120px; border-bottom: 1px solid #71717a; margin-bottom: 4px;"></div>
+                        <div>ผู้เสนอราคา / ฝ่ายขาย</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MODAL 2: IPAD INSTALLATION GUIDE
+         ========================================================================= -->
+    <div id="install-modal" class="modal-backdrop">
+        <div class="modal-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="margin: 0; font-size: 1.05rem; font-weight: 800;">วิธีติดตั้งโปรแกรมลงหน้าจอโฮม iPad</h3>
+                <button class="btn btn-icon-only" style="width:36px;height:36px;min-height:36px;" onclick="closeInstallModal()">✕</button>
+            </div>
+            <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0;">
+                โปรแกรมนี้ถูกออกแบบเป็น <strong>Standalone PWA</strong> ทำงานได้เต็มหน้าจอและใช้งานแบบออฟไลน์ได้แม้ไม่มีอินเทอร์เน็ตหน้าเขียง:
+            </p>
+            <ol style="font-size: 0.84rem; padding-left: 20px; line-height: 1.7; margin: 12px 0;">
+                <li>เปิดลิงก์เว็บแอปนี้ผ่านแอป <strong>Safari</strong> บน iPad</li>
+                <li>แตะปุ่ม <strong>Share (สี่เหลี่ยมที่มีลูกศรชี้ขึ้น)</strong> ที่มุมขวาบนของจอ</li>
+                <li>เลื่อนลงมาแล้วแตะ <strong>Add to Home Screen (เพิ่มไปยังหน้าจอโฮม)</strong></li>
+                <li>แตะ <strong>Add (เพิ่ม)</strong> มุมขวาบน ไอคอนแอปจะปรากฏบนหน้าโฮม iPad ทันที</li>
+            </ol>
+            <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
+                <button class="btn btn-primary" onclick="closeInstallModal()">เข้าใจแล้ว</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. MASTER CONFIGURATION & STATE
+        // =========================================================================
+        const CP_SKUS = [
+            {
+                code: '23109455',
+                name: 'หมูชำแหละซี่โครงไม่รวมหัวเครื่องใน#3',
+                defaultPrice: 85.00,
+                defaultWeight: 84.70,
+                includesOffal: false,
+                isHalfCarcass: false,
+                bloodBagsPerUnit: 2,
+                specDesc: 'น้ำหนักสินค้าจริงหลังเชือด 84.70 กก. (สูญเสีย 0.00 กก.) • เฉพาะเนื้อซาก'
+            },
+            {
+                code: '23109454',
+                name: 'หมูชำแหละซี่โครงรวมหัวเครื่องใน#3',
+                defaultPrice: 78.00,
+                defaultWeight: 102.30,
+                includesOffal: true,
+                isHalfCarcass: false,
+                bloodBagsPerUnit: 2,
+                specDesc: 'น้ำหนักสินค้าจริงหลังเชือด 102.30 กก. (สูญเสีย 0.00 กก.) • ซาก+หัว+เครื่องใน'
+            },
+            {
+                code: '23082159',
+                name: 'สุกรชิ้นส่วนรวมหัวเครื่องใน #3',
+                defaultPrice: 80.00,
+                defaultWeight: 102.30,
+                includesOffal: true,
+                isHalfCarcass: false,
+                bloodBagsPerUnit: 2,
+                specDesc: 'น้ำหนักสินค้าจริงหลังเชือด 102.30 กก. (สูญเสีย 0.00 กก.) • ชิ้นส่วน+หัว+เครื่องใน'
+            },
+            {
+                code: '23082165',
+                name: 'สุกร 1 ซีก #3',
+                defaultPrice: 86.00,
+                defaultWeight: 42.35,
+                includesOffal: false,
+                isHalfCarcass: true,
+                bloodBagsPerUnit: 1,
+                specDesc: 'น้ำหนักสินค้าจริงหลังเชือด 42.35 กก./ซีก (สูญเสีย 0.00 กก.) • แถมเลือด 1 ถุง/ซีก'
+            }
+        ];
+
+        const DEFAULT_STATE = {
+            liveWeight: 110.00,
+            farmPrice: 64.00,
+            carcassYieldPct: 77.0,
+            offalYieldPct: 16.0,
+            bloodYieldPct: 3.2,
+            transportCost: 150.00,
+            slaughterFee: 250.00,
+            icePackCost: 80.00,
+            shrinkagePct: 1.0,
+            riskCost: 120.00,
+            offalOffsetPerKg: 44.31,
+            selectedCpCode: '23109454',
+            cpPrices: {
+                '23109455': 85.00,
+                '23109454': 78.00,
+                '23082159': 80.00,
+                '23082165': 86.00
+            },
+            cpWeights: {
+                '23109455': 84.70,
+                '23109454': 102.30,
+                '23082159': 102.30,
+                '23082165': 42.35
+            },
+            cpBloodBags: {
+                '23109455': 2,
+                '23109454': 2,
+                '23082159': 2,
+                '23082165': 1
+            },
+            bloodBagValue: 15.00
+        };
+
+        const STORAGE_KEY = 'cp_carcass_cost_comparator_v2';
+        let state = loadState();
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    return {
+                        ...DEFAULT_STATE,
+                        ...parsed,
+                        cpPrices: { ...DEFAULT_STATE.cpPrices, ...(parsed.cpPrices || {}) },
+                        cpWeights: { ...DEFAULT_STATE.cpWeights, ...(parsed.cpWeights || {}) },
+                        cpBloodBags: { ...DEFAULT_STATE.cpBloodBags, ...(parsed.cpBloodBags || {}) }
+                    };
+                }
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function fmt(val, dec = 2) {
+            return Number(val || 0).toLocaleString('en-US', {
+                minimumFractionDigits: dec,
+                maximumFractionDigits: dec
+            });
+        }
+
+        // =========================================================================
+        // 2. CORE FINANCIAL CALCULATION ENGINE
+        // =========================================================================
+        function computeModel(overrideFarmPrice = null) {
+            const liveWt = Math.max(10, Number(state.liveWeight) || 110);
+            const farmPrice = overrideFarmPrice !== null ? overrideFarmPrice : Math.max(0, Number(state.farmPrice) || 0);
+
+            const carcassPct = Math.max(1, Number(state.carcassYieldPct) || 77.0);
+            const offalPct = Math.max(0, Number(state.offalYieldPct) || 16.0);
+            const bloodPct = Math.max(0, Number(state.bloodYieldPct) || 3.2);
+            const lossPct = Math.max(0, 100 - carcassPct - offalPct - bloodPct);
+
+            const carcassWt = liveWt * (carcassPct / 100);
+            const offalWt = liveWt * (offalPct / 100);
+            const combinedWt = carcassWt + offalWt; // 102.30 kg on 110 kg
+            const halfCarcassWt = carcassWt / 2;    // 42.35 kg on 110 kg
+            const bloodWt = liveWt * (bloodPct / 100);
+            const lossWt = liveWt * (lossPct / 100);
+
+            // Side A: Live Pig + Custom Slaughter Costs
+            const livePigBaseCost = liveWt * farmPrice;
+            const transport = Math.max(0, Number(state.transportCost) || 0);
+            const slaughter = Math.max(0, Number(state.slaughterFee) || 0);
+            const icePack = Math.max(0, Number(state.icePackCost) || 0);
+            const fixedOpsCost = transport + slaughter + icePack;
+
+            const shrinkPct = Math.max(0, Number(state.shrinkagePct) || 0);
+            const shrinkCost = livePigBaseCost * (shrinkPct / 100);
+            const risk = Math.max(0, Number(state.riskCost) || 0);
+            const hiddenTotalCost = shrinkCost + risk;
+
+            const farmTotalOutlay = livePigBaseCost + fixedOpsCost + hiddenTotalCost;
+            const farmCombinedPerKg = combinedWt > 0 ? farmTotalOutlay / combinedWt : 0;
+
+            const offalOffsetPerKg = Math.max(0, Number(state.offalOffsetPerKg) || 0);
+            const offalOffsetTotal = offalWt * offalOffsetPerKg;
+            const farmCarcassOnlyOutlay = Math.max(0, farmTotalOutlay - offalOffsetTotal);
+            const farmCarcassOnlyPerKg = carcassWt > 0 ? farmCarcassOnlyOutlay / carcassWt : 0;
+
+            // Side B: CP Carcass SKUs (Actual Post-Slaughter Weight, 0.00 kg Slaughter Loss + Free Blood Bags)
+            const bloodValPerBag = Math.max(0, Number(state.bloodBagValue) || 0);
+
+            const cpResults = {};
+            CP_SKUS.forEach(sku => {
+                const pricePerKg = Math.max(0, Number(state.cpPrices[sku.code]) ?? sku.defaultPrice);
+                const actualWt = Math.max(1, Number(state.cpWeights[sku.code]) ?? sku.defaultWeight);
+                const unitBags = Math.max(0, Number(state.cpBloodBags[sku.code]) ?? sku.bloodBagsPerUnit);
+
+                if (sku.isHalfCarcass) {
+                    // 1 Half Carcass (e.g., 42.35 kg actual post-slaughter weight) + 1 bag blood
+                    const unitGross = actualWt * pricePerKg;
+                    const unitBonus = unitBags * bloodValPerBag;
+                    const unitNet = unitGross - unitBonus;
+                    const unitNetPerKg = actualWt > 0 ? unitNet / actualWt : 0;
+
+                    // Whole-pig equivalent (2 halves = 84.70 kg actual weight + 2 bags blood)
+                    const wholeEquivWt = actualWt * 2;
+                    const wholeEquivBags = unitBags * 2;
+                    const wholeGross = wholeEquivWt * pricePerKg;
+                    const wholeBonus = wholeEquivBags * bloodValPerBag;
+                    const wholeNet = wholeGross - wholeBonus;
+                    const wholeNetPerKg = wholeEquivWt > 0 ? wholeNet / wholeEquivWt : 0;
+
+                    cpResults[sku.code] = {
+                        sku,
+                        pricePerKg,
+                        billedWeight: actualWt,
+                        wholeEquivWeight: wholeEquivWt,
+                        unitBloodBags: unitBags,
+                        wholeEquivBloodBags: wholeEquivBags,
+                        grossCost: unitGross,
+                        bonusValue: unitBonus,
+                        netCost: unitNet,
+                        netPerKg: unitNetPerKg,
+                        wholeEquivGross: wholeGross,
+                        wholeEquivBonus: wholeBonus,
+                        wholeEquivNet: wholeNet,
+                        wholeEquivNetPerKg: wholeNetPerKg
+                    };
+                } else {
+                    const gross = actualWt * pricePerKg;
+                    const bonus = unitBags * bloodValPerBag;
+                    const net = gross - bonus;
+                    const netPerKg = actualWt > 0 ? net / actualWt : 0;
+
+                    cpResults[sku.code] = {
+                        sku,
+                        pricePerKg,
+                        billedWeight: actualWt,
+                        wholeEquivWeight: actualWt,
+                        unitBloodBags: unitBags,
+                        wholeEquivBloodBags: unitBags,
+                        grossCost: gross,
+                        bonusValue: bonus,
+                        netCost: net,
+                        netPerKg: netPerKg,
+                        wholeEquivGross: gross,
+                        wholeEquivBonus: bonus,
+                        wholeEquivNet: net,
+                        wholeEquivNetPerKg: netPerKg
+                    };
+                }
+            });
+
+            // Selected CP SKU vs Side A Apple-to-Apple Comparison
+            const selectedCp = cpResults[state.selectedCpCode] || cpResults['23109454'];
+            const wholePigBloodBonus = selectedCp.wholeEquivBonus;
+            const isSelectedIncludesOffal = selectedCp.sku.includesOffal;
+
+            // Apple-to-Apple comparison on whole-pig equivalent (110 kg live basis)
+            const comparableFarmCost = isSelectedIncludesOffal ? farmTotalOutlay : farmCarcassOnlyOutlay;
+            const comparableFarmPerKg = isSelectedIncludesOffal ? farmCombinedPerKg : farmCarcassOnlyPerKg;
+            const comparableCpCost = selectedCp.wholeEquivNet;
+            const comparableCpPerKg = selectedCp.wholeEquivNetPerKg;
+
+            // Positive diff means CP is cheaper (saves money); Negative means Farm is cheaper
+            const netSavingsWithCpWhole = comparableFarmCost - comparableCpCost;
+            const netSavingsPerKg = comparableFarmPerKg - comparableCpPerKg;
+
+            // Exact Break-even Farmgate Price (where comparableFarmCost == comparableCpCost)
+            // liveWt * P_be * (1 + shrinkPct/100) + fixedOpsCost + risk - (isSelectedIncludesOffal ? 0 : offalOffsetTotal) = comparableCpCost
+            const targetFarmOutlayAtBreakeven = comparableCpCost + (isSelectedIncludesOffal ? 0 : offalOffsetTotal);
+            const denom = liveWt * (1 + (shrinkPct / 100));
+            const breakevenFarmPrice = denom > 0
+                ? Math.max(0, (targetFarmOutlayAtBreakeven - fixedOpsCost - risk) / denom)
+                : 0;
+
+            return {
+                liveWt,
+                farmPrice,
+                carcassPct,
+                offalPct,
+                bloodPct,
+                lossPct,
+                carcassWt,
+                offalWt,
+                combinedWt,
+                halfCarcassWt,
+                bloodWt,
+                lossWt,
+                livePigBaseCost,
+                transport,
+                slaughter,
+                icePack,
+                fixedOpsCost,
+                shrinkPct,
+                shrinkCost,
+                risk,
+                hiddenTotalCost,
+                farmTotalOutlay,
+                farmCombinedPerKg,
+                offalOffsetTotal,
+                farmCarcassOnlyOutlay,
+                farmCarcassOnlyPerKg,
+                bloodValPerBag,
+                wholePigBloodBonus,
+                cpResults,
+                selectedCp,
+                comparableFarmCost,
+                comparableFarmPerKg,
+                comparableCpCost,
+                comparableCpPerKg,
+                netSavingsWithCpWhole,
+                netSavingsPerKg,
+                breakevenFarmPrice
+            };
+        }
+
+        // =========================================================================
+        // 3. UI RENDERING
+        // =========================================================================
+        function renderAll() {
+            const m = computeModel();
+
+            // Sync Inputs (only if not focused)
+            syncInput('inp-liveWeight', m.liveWt, 2);
+            syncInput('inp-farmPrice', m.farmPrice, 2);
+            syncInput('inp-carcassYieldPct', m.carcassPct, 1);
+            syncInput('inp-offalYieldPct', m.offalPct, 1);
+            syncInput('inp-bloodYieldPct', m.bloodPct, 1);
+            syncInput('inp-transportCost', m.transport, 0);
+            syncInput('inp-slaughterFee', m.slaughter, 0);
+            syncInput('inp-icePackCost', m.icePack, 0);
+            syncInput('inp-shrinkagePct', m.shrinkPct, 1);
+            syncInput('inp-riskCost', m.risk, 0);
+            syncInput('inp-offalOffsetPerKg', state.offalOffsetPerKg, 2);
+            syncInput('inp-cpSelectedPrice', m.selectedCp.pricePerKg, 2);
+            syncInput('inp-cpSelectedWeight', m.selectedCp.billedWeight, 2);
+            syncInput('inp-cpSelectedBloodBags', m.selectedCp.unitBloodBags, 0);
+            syncInput('inp-bloodBagValue', m.bloodValPerBag, 0);
+
+            // Highlight active farm price preset chip
+            document.querySelectorAll('#farm-price-presets .chip-btn').forEach(btn => {
+                const val = parseFloat(btn.textContent);
+                btn.classList.toggle('active', Math.abs(val - m.farmPrice) < 0.01);
+            });
+
+            // Yield labels
+            document.getElementById('lbl-carcassWt').textContent = `${fmt(m.carcassWt)} กก.`;
+            document.getElementById('lbl-offalWt').textContent = `${fmt(m.offalWt)} กก.`;
+            document.getElementById('lbl-bloodWt').textContent = `${fmt(m.bloodWt)} กก.`;
+            document.getElementById('lbl-lossPct').textContent = `${fmt(m.lossPct, 1)}%`;
+            document.getElementById('lbl-lossWt').textContent = `${fmt(m.lossWt)} กก.`;
+
+            // Cost descriptions
+            document.getElementById('lbl-shrinkageDesc').textContent =
+                `หมูเครียด/ขับถ่ายระหว่างเดินทาง ${fmt(m.shrinkPct, 1)}% = มูลค่าสูญเสีย ${fmt(m.shrinkCost)} ฿`;
+            document.getElementById('lbl-offalOffsetDesc').textContent =
+                `ใช้หักออกเมื่อเทียบเฉพาะเนื้อซาก (${fmt(m.offalWt)} กก. = ${fmt(m.offalOffsetTotal)} ฿)`;
+
+            // Render CP SKU Cards
+            renderCpSkuCards(m);
+
+            // Update Verdict Banner
+            renderVerdictBanner(m);
+
+            // Update Side-by-Side Table
+            renderComparisonTable(m);
+
+            // Update Stacked Bar Chart
+            renderStackedChart(m);
+
+            // Update Sensitivity Matrix
+            renderSensitivityMatrix(m);
+
+            // Update Sales Pitch Cards
+            renderSalesPitchCards(m);
+        }
+
+        function syncInput(id, val, dec) {
+            const el = document.getElementById(id);
+            if (el && document.activeElement !== el) {
+                el.value = Number(val).toFixed(dec);
+            }
+        }
+
+        function renderVerdictBanner(m) {
+            const banner = document.getElementById('verdict-banner');
+            const headline = document.getElementById('verdict-headline');
+            const subtext = document.getElementById('verdict-subtext');
+            const diffPigEl = document.getElementById('v-diff-pig');
+            const diffPigNoteEl = document.getElementById('v-diff-pig-note');
+            const diffKgEl = document.getElementById('v-diff-kg');
+            const beEl = document.getElementById('v-breakeven-farm');
+
+            const cpWins = m.netSavingsWithCpWhole >= -0.01;
+            banner.className = `verdict-banner ${cpWins ? 'cp-wins' : 'farm-wins'}`;
+
+            const absDiffWhole = Math.abs(m.netSavingsWithCpWhole);
+            const absDiffKg = Math.abs(m.netSavingsPerKg);
+
+            if (Math.abs(m.netSavingsWithCpWhole) < 1) {
+                headline.textContent = `จุดคุ้มทุนเท่ากัน: จ้างเชือดเอง vs CP รหัส ${m.selectedCp.sku.code}`;
+                subtext.textContent = `ณ ราคาหมูเป็น ${fmt(m.farmPrice)} บ./กก. ต้นทุนสุทธิใกล้เคียงกัน แต่ซื้อ CP ลดความเสี่ยงและประหยัดเวลาจัดการ`;
+            } else if (cpWins) {
+                headline.textContent = `ซื้อหมูซีก CP คุ้มกว่า! ประหยัดทันที ${fmt(absDiffWhole)} บาท/ตัว`;
+                subtext.textContent = `รหัส ${m.selectedCp.sku.code} (${m.selectedCp.sku.name}) ถูกกว่าจ้างเชือดเอง ${fmt(absDiffKg)} บาท/กก. หลังรวมต้นทุนแฝงและของแถมเลือดสด`;
+            } else {
+                headline.textContent = `จ้างเชือดเองถูกกว่า ${fmt(absDiffWhole)} บาท/ตัว (หากควบคุมต้นทุนแฝงได้ตามเป้า)`;
+                subtext.textContent = `หมูเป็นหน้าฟาร์ม (${fmt(m.farmPrice)} บ./กก.) ต่ำกว่าจุดคุ้มทุน ${fmt(m.breakevenFarmPrice)} บ./กก. อยู่ ${fmt(m.breakevenFarmPrice - m.farmPrice)} บ./กก.`;
+            }
+
+            diffPigEl.textContent = `${cpWins ? '+' : '-'}${fmt(absDiffWhole)} ฿`;
+            diffPigEl.style.color = cpWins ? '#fda4af' : '#6ee7b7';
+            diffPigNoteEl.textContent = cpWins ? 'ประหยัดเงินเมื่อซื้อหมูซีก CP' : 'ส่วนต่างต้นทุนจ้างเชือดถูกกว่า';
+
+            diffKgEl.textContent = `${cpWins ? '+' : '-'}${fmt(absDiffKg)} ฿/กก.`;
+            beEl.textContent = `${fmt(m.breakevenFarmPrice)} ฿/กก.`;
+        }
+
+        function renderCpSkuCards(m) {
+            const container = document.getElementById('cp-sku-grid');
+            container.innerHTML = CP_SKUS.map(sku => {
+                const res = m.cpResults[sku.code];
+                const isSelected = sku.code === state.selectedCpCode;
+                return `
+                    <div class="sku-card ${isSelected ? 'selected' : ''}" onclick="selectCpSku('${sku.code}')">
+                        <div class="sku-top">
+                            <span class="sku-code">${sku.code}</span>
+                            <span class="sku-bonus-tag">แถมเลือด ${res.unitBloodBags} ถุง${sku.isHalfCarcass ? '/ซีก' : '/ตัว'}</span>
+                        </div>
+                        <h4 class="sku-name">${sku.name}</h4>
+                        <div style="font-size: 0.72rem; color: var(--text-secondary);">ชั่งจริงหลังเชือด <strong>${fmt(res.billedWeight)} กก.</strong> • สูญเสีย 0.00 กก.</div>
+                        <div class="sku-meta tabular-nums">
+                            <span>ราคา: <strong style="color: var(--crimson-500); font-size: 0.88rem;">${fmt(res.pricePerKg)} ฿/กก.</strong></span>
+                            <span>ยอดตั้งต้น: <strong>${fmt(res.grossCost)} ฿</strong></span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const sel = m.selectedCp;
+            document.getElementById('lbl-selectedSkuCode').textContent = sel.sku.code;
+            document.getElementById('lbl-skuSpecBannerTag').textContent = sel.sku.isHalfCarcass
+                ? `แถมเลือดสดฟรี ${sel.unitBloodBags} ถุง/ซีก (${sel.wholeEquivBloodBags} ถุง/ตัว)`
+                : `แถมเลือดสดฟรี ${sel.unitBloodBags} ถุง/ตัว`;
+
+            document.getElementById('lbl-cpWeightBasisDesc').textContent = sel.sku.isHalfCarcass
+                ? `1 ซีก = ${fmt(sel.billedWeight)} กก. (เทียบเต็มตัว 2 ซีก = ${fmt(sel.wholeEquivWeight)} กก.)`
+                : `น้ำหนักสินค้าจริงหลังเชือด ${fmt(sel.billedWeight)} กก. (${sel.sku.includesOffal ? 'รวมหัวและเครื่องใน' : 'เฉพาะเนื้อซาก'})`;
+
+            document.getElementById('lbl-bloodBagUnitLabel').textContent = sel.sku.isHalfCarcass
+                ? `${sel.unitBloodBags} ถุง/ซีก (${sel.wholeEquivBloodBags} ถุง/ตัว)`
+                : `${sel.unitBloodBags} ถุง/ตัว`;
+            document.getElementById('lbl-bloodBagCount').textContent = `${sel.wholeEquivBloodBags} ถุง/ตัว`;
+            document.getElementById('lbl-bloodBonusTotal').textContent =
+                `มูลค่าของแถมลดต้นทุนทันที: -${fmt(m.wholePigBloodBonus)} บาท/ตัว`;
+
+            document.getElementById('lbl-cpSkuModeBadge').textContent = sel.sku.includesOffal ? 'ฐานรวมหัว+เครื่องใน' : 'ฐานเฉพาะเนื้อซาก';
+            document.getElementById('lbl-cpGrossCost').textContent = `${fmt(sel.wholeEquivGross)} ฿`;
+            document.getElementById('lbl-cpBloodDeduction').textContent = `-${fmt(sel.wholeEquivBonus)} ฿`;
+            document.getElementById('lbl-cpNetCost').textContent = `${fmt(sel.wholeEquivNet)} ฿`;
+        }
+
+        function renderComparisonTable(m) {
+            document.getElementById('th-farm-sub').textContent = `(หมูเป็น ${fmt(m.farmPrice)} ฿/กก.)`;
+            document.getElementById('lbl-tableLiveBasis').textContent =
+                `คำนวณบนฐานหมูเป็น ${fmt(m.liveWt)} กก. (เนื้อซาก ${fmt(m.carcassWt)} กก. + หัว/เครื่องใน ${fmt(m.offalWt)} กก.)`;
+
+            const c1 = m.cpResults['23109454'];
+            const c2 = m.cpResults['23109455'];
+            const c3 = m.cpResults['23082165'];
+
+            const diff1 = m.farmTotalOutlay - c1.netCost;
+            const diff2 = m.farmCarcassOnlyOutlay - c2.netCost;
+            const diff3Whole = m.farmCarcassOnlyOutlay - c3.wholeEquivNet;
+
+            const rows = [
+                {
+                    label: 'เกณฑ์น้ำหนักคิดเงินและน้ำหนักสูญเสียขณะเชือด',
+                    farm: `หมูเป็น ${fmt(m.liveWt)} กก.<br><span style="font-size:0.7rem;color:var(--crimson-500);">(รวมน้ำหนักสูญเสียขณะเชือด ${fmt(m.lossWt)} กก.)</span>`,
+                    cp1: `<strong>หลังเชือดจริง ${fmt(c1.billedWeight)} กก.</strong><br><span style="font-size:0.7rem;color:var(--emerald-500);">(ไม่มีน้ำหนักสูญเสีย 0.00 กก.)</span>`,
+                    cp2: `<strong>หลังเชือดจริง ${fmt(c2.billedWeight)} กก.</strong><br><span style="font-size:0.7rem;color:var(--emerald-500);">(ไม่มีน้ำหนักสูญเสีย 0.00 กก.)</span>`,
+                    cp3: `<strong>หลังเชือดจริง ${fmt(c3.billedWeight)} / ${fmt(c3.wholeEquivWeight)} กก.</strong><br><span style="font-size:0.7rem;color:var(--emerald-500);">(ไม่มีน้ำหนักสูญเสีย 0.00 กก.)</span>`
+                },
+                {
+                    label: 'ราคาตั้งต้น (บาท/กก.)',
+                    farm: `${fmt(m.farmPrice)} ฿`,
+                    cp1: `${fmt(c1.pricePerKg)} ฿`,
+                    cp2: `${fmt(c2.pricePerKg)} ฿`,
+                    cp3: `${fmt(c3.pricePerKg)} ฿`
+                },
+                {
+                    label: 'ยอดจ่ายค่าสินค้าตั้งต้น (บาท)',
+                    farm: `${fmt(m.livePigBaseCost)} ฿`,
+                    cp1: `${fmt(c1.grossCost)} ฿`,
+                    cp2: `${fmt(c2.grossCost)} ฿`,
+                    cp3: `${fmt(c3.grossCost)} / ${fmt(c3.wholeEquivGross)} ฿`
+                },
+                {
+                    label: 'ค่าเชือด + ขนส่ง + น้ำแข็ง + ต้นทุนแฝง',
+                    farm: `<strong style="color: var(--crimson-500);">+${fmt(m.fixedOpsCost + m.hiddenTotalCost)} ฿</strong>`,
+                    cp1: `<span style="color: var(--emerald-500);">0.00 ฿ (ส่งถึงร้าน)</span>`,
+                    cp2: `<span style="color: var(--emerald-500);">0.00 ฿ (ส่งถึงร้าน)</span>`,
+                    cp3: `<span style="color: var(--emerald-500);">0.00 ฿ (ส่งถึงร้าน)</span>`
+                },
+                {
+                    label: 'หักมูลค่าของแถมเลือดสดฟรี',
+                    farm: `รองเองในโรงเชือด`,
+                    cp1: `<strong style="color: var(--emerald-500);">-${fmt(c1.bonusValue)} ฿ (แถม ${c1.unitBloodBags} ถุง/ตัว)</strong>`,
+                    cp2: `<strong style="color: var(--emerald-500);">-${fmt(c2.bonusValue)} ฿ (แถม ${c2.unitBloodBags} ถุง/ตัว)</strong>`,
+                    cp3: `<strong style="color: var(--emerald-500);">-${fmt(c3.bonusValue)} / -${fmt(c3.wholeEquivBonus)} ฿ (${c3.unitBloodBags} ถุง/ซีก)</strong>`
+                },
+                {
+                    label: 'ราคาตั้งต้น (บาท/กก.)',
+                    farm: `${fmt(m.farmPrice)} ฿`,
+                    cp1: `${fmt(c1.pricePerKg)} ฿`,
+                    cp2: `${fmt(c2.pricePerKg)} ฿`,
+                    cp3: `${fmt(c3.pricePerKg)} ฿`
+                },
+                {
+                    label: 'ยอดจ่ายค่าสินค้าตั้งต้น (บาท)',
+                    farm: `${fmt(m.livePigBaseCost)} ฿`,
+                    cp1: `${fmt(c1.grossCost)} ฿`,
+                    cp2: `${fmt(c2.grossCost)} ฿`,
+                    cp3: `${fmt(c3.grossCost)} / ${fmt(c3.wholeEquivGross)} ฿`
+                },
+                {
+                    label: 'ค่าเชือด + ขนส่ง + น้ำแข็ง + ต้นทุนแฝง',
+                    farm: `<strong style="color: var(--crimson-500);">+${fmt(m.fixedOpsCost + m.hiddenTotalCost)} ฿</strong>`,
+                    cp1: `<span style="color: var(--emerald-500);">0.00 ฿ (ส่งถึงร้าน)</span>`,
+                    cp2: `<span style="color: var(--emerald-500);">0.00 ฿ (ส่งถึงร้าน)</span>`,
+                    cp3: `<span style="color: var(--emerald-500);">0.00 ฿ (ส่งถึงร้าน)</span>`
+                },
+                {
+                    label: 'หักมูลค่าของแถมเลือดสดฟรี',
+                    farm: `รองเองในโรงเชือด`,
+                    cp1: `<strong style="color: var(--emerald-500);">-${fmt(c1.bonusValue)} ฿ (2 ถุง)</strong>`,
+                    cp2: `<strong style="color: var(--emerald-500);">-${fmt(c2.bonusValue)} ฿ (2 ถุง)</strong>`,
+                    cp3: `<strong style="color: var(--emerald-500);">-${fmt(c3.bonusValue)} / -${fmt(c3.wholeEquivBonus)} ฿</strong>`
+                },
+                {
+                    label: '<strong>ต้นทุนสุทธิรวมหลังหักของแถม</strong>',
+                    farm: `<strong style="font-size: 0.95rem;">${fmt(m.farmTotalOutlay)} ฿</strong><br><span style="font-size:0.7rem;color:var(--sky-500);">เฉพาะซาก: ${fmt(m.farmCarcassOnlyOutlay)} ฿</span>`,
+                    cp1: `<strong style="font-size: 0.95rem; color: var(--crimson-500);">${fmt(c1.netCost)} ฿</strong>`,
+                    cp2: `<strong style="font-size: 0.95rem; color: var(--crimson-500);">${fmt(c2.netCost)} ฿</strong>`,
+                    cp3: `<strong style="font-size: 0.95rem; color: var(--crimson-500);">${fmt(c3.netCost)} / ${fmt(c3.wholeEquivNet)} ฿</strong>`,
+                    highlight: true
+                },
+                {
+                    label: '<strong>ต้นทุนเฉลี่ยจริงต่อ กก. (บาท/กก.)</strong>',
+                    farm: `<strong>${fmt(m.farmCombinedPerKg)} ฿/กก.</strong> (รวมหัว/เครื่องใน)<br><strong style="color: var(--sky-500);">${fmt(m.farmCarcassOnlyPerKg)} ฿/กก.</strong> (เฉพาะเนื้อซาก)`,
+                    cp1: `<strong style="color: var(--crimson-500);">${fmt(c1.netPerKg)} ฿/กก.</strong><br><span style="font-size:0.7rem;color:var(--text-secondary);">(รวมหัว/เครื่องใน)</span>`,
+                    cp2: `<strong style="color: var(--crimson-500);">${fmt(c2.netPerKg)} ฿/กก.</strong><br><span style="font-size:0.7rem;color:var(--text-secondary);">(เฉพาะเนื้อซาก)</span>`,
+                    cp3: `<strong style="color: var(--crimson-500);">${fmt(c3.netPerKg)} ฿/กก.</strong><br><span style="font-size:0.7rem;color:var(--text-secondary);">(เฉพาะเนื้อซาก)</span>`
+                },
+                {
+                    label: '<strong>ส่วนต่างเทียบจ้างเชือด (ฐานสเปกเดียวกัน)</strong>',
+                    farm: `<span style="color: var(--text-muted);">ฐานเปรียบเทียบ</span>`,
+                    cp1: formatDiffBadge(diff1),
+                    cp2: formatDiffBadge(diff2),
+                    cp3: formatDiffBadge(diff3Whole)
+                }
+            ];
+
+            document.getElementById('comparison-tbody').innerHTML = rows.map(r => `
+                <tr class="${r.highlight ? 'highlight-cp' : ''}">
+                    <td>${r.label}</td>
+                    <td class="text-right">${r.farm}</td>
+                    <td class="text-right">${r.cp1}</td>
+                    <td class="text-right">${r.cp2}</td>
+                    <td class="text-right">${r.cp3}</td>
+                </tr>
+            `).join('');
+        }
+
+        function formatDiffBadge(diff) {
+            if (Math.abs(diff) < 1) {
+                return `<span class="badge-win badge-even">เท่ากัน (0.00 ฿)</span>`;
+            }
+            if (diff > 0) {
+                return `<span class="badge-win badge-cp">CP ถูกกว่า +${fmt(diff)} ฿</span>`;
+            }
+            return `<span class="badge-win badge-farm">จ้างเชือดถูกกว่า ${fmt(Math.abs(diff))} ฿</span>`;
+        }
+
+        function renderStackedChart(m) {
+            const container = document.getElementById('stacked-chart-container');
+            const c1 = m.cpResults['23109454'];
+            const c2 = m.cpResults['23109455'];
+            const c3 = m.cpResults['23082165'];
+
+            const bars = [
+                {
+                    label: 'จ้างเชือดเอง (รวมทั้งหมด)',
+                    sub: `หมูเป็น ${fmt(m.farmPrice)} บ./กก.`,
+                    base: m.livePigBaseCost,
+                    ops: m.fixedOpsCost,
+                    hidden: m.hiddenTotalCost,
+                    bonus: 0,
+                    net: m.farmTotalOutlay
+                },
+                {
+                    label: 'จ้างเชือด (หักหัว/เครื่องใน)',
+                    sub: 'เทียบเฉพาะเนื้อซาก 84.7 กก.',
+                    base: Math.max(0, m.livePigBaseCost - m.offalOffsetTotal),
+                    ops: m.fixedOpsCost,
+                    hidden: m.hiddenTotalCost,
+                    bonus: 0,
+                    net: m.farmCarcassOnlyOutlay
+                },
+                {
+                    label: 'CP 23109454 (รวมหัวเครื่องใน)',
+                    sub: `${fmt(c1.pricePerKg)} บ./กก. x ${fmt(c1.billedWeight)} กก.`,
+                    base: c1.netCost,
+                    ops: 0,
+                    hidden: 0,
+                    bonus: c1.bonusValue,
+                    net: c1.netCost
+                },
+                {
+                    label: 'CP 23109455 (ไม่รวมหัวเครื่องใน)',
+                    sub: `${fmt(c2.pricePerKg)} บ./กก. x ${fmt(c2.billedWeight)} กก.`,
+                    base: c2.netCost,
+                    ops: 0,
+                    hidden: 0,
+                    bonus: c2.bonusValue,
+                    net: c2.netCost
+                },
+                {
+                    label: 'CP 23082165 (สุกร 1 ซีก x 2)',
+                    sub: `${fmt(c3.pricePerKg)} บ./กก. x ${fmt(c3.wholeEquivWeight)} กก.`,
+                    base: c3.wholeEquivNet,
+                    ops: 0,
+                    hidden: 0,
+                    bonus: c3.wholeEquivBonus,
+                    net: c3.wholeEquivNet
+                }
+            ];
+
+            const maxVal = Math.max(...bars.map(b => b.base + b.ops + b.hidden + b.bonus), 1000) * 1.12;
+            const svgW = 540;
+            const barH = 26;
+            const rowGap = 54;
+            const leftPad = 165;
+            const rightPad = 78;
+            const chartW = svgW - leftPad - rightPad;
+            const svgH = bars.length * rowGap + 14;
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const labelColor = isDark ? '#fafafa' : '#09090b';
+            const subColor = isDark ? '#a1a1aa' : '#52525b';
+            const trackColor = isDark ? '#27272a' : '#e4e4e7';
+
+            let svgContent = `<svg viewBox="0 0 ${svgW} ${svgH}" width="100%" style="display:block; font-family: inherit;">`;
+
+            bars.forEach((b, i) => {
+                const y = i * rowGap + 12;
+                const wBase = (b.base / maxVal) * chartW;
+                const wOps = (b.ops / maxVal) * chartW;
+                const wHidden = (b.hidden / maxVal) * chartW;
+                const wBonus = (b.bonus / maxVal) * chartW;
+                const totalW = wBase + wOps + wHidden + wBonus;
+
+                svgContent += `
+                    <text x="0" y="${y + 11}" fill="${labelColor}" font-size="11.5" font-weight="700">${b.label}</text>
+                    <text x="0" y="${y + 24}" fill="${subColor}" font-size="9.5">${b.sub}</text>
+                    <rect x="${leftPad}" y="${y}" width="${chartW}" height="${barH}" rx="6" fill="${trackColor}" opacity="0.45"/>
+                `;
+
+                let curX = leftPad;
+                if (wBase > 0) {
+                    const fillBase = i >= 2 ? '#e11d48' : '#52525b';
+                    svgContent += `<rect x="${curX}" y="${y}" width="${wBase}" height="${barH}" rx="4" fill="${fillBase}"/>`;
+                    curX += wBase;
+                }
+                if (wOps > 0) {
+                    svgContent += `<rect x="${curX}" y="${y}" width="${wOps}" height="${barH}" fill="#f59e0b"/>`;
+                    curX += wOps;
+                }
+                if (wHidden > 0) {
+                    svgContent += `<rect x="${curX}" y="${y}" width="${wHidden}" height="${barH}" rx="4" fill="#be123c"/>`;
+                    curX += wHidden;
+                }
+                if (wBonus > 0) {
+                    svgContent += `<rect x="${curX}" y="${y}" width="${wBonus}" height="${barH}" rx="4" fill="#10b981" opacity="0.85"/>`;
+                    curX += wBonus;
+                }
+
+                svgContent += `
+                    <text x="${leftPad + totalW + 6}" y="${y + 17}" fill="${labelColor}" font-size="11" font-weight="800">${fmt(b.net, 0)} ฿</text>
+                `;
+            });
+
+            svgContent += `</svg>`;
+            container.innerHTML = svgContent;
+        }
+
+        function renderSensitivityMatrix(m) {
+            const sel = m.selectedCp;
+            document.getElementById('badge-matrix-sku').textContent = `เทียบ CP ${sel.sku.code} (${fmt(sel.pricePerKg)} ฿/กก.)`;
+            document.getElementById('th-matrix-cp').textContent = `เทียบ CP ${sel.sku.code}`;
+
+            const baseP = Math.round(m.farmPrice);
+            const testPrices = [
+                baseP - 4,
+                baseP - 2,
+                m.farmPrice,
+                Number(m.breakevenFarmPrice.toFixed(2)),
+                baseP + 2,
+                baseP + 4,
+                baseP + 6
+            ];
+
+            // Deduplicate and sort ascending
+            const uniquePrices = Array.from(new Set(testPrices.filter(p => p >= 20)))
+                .sort((a, b) => a - b);
+
+            const rowsHtml = uniquePrices.map(p => {
+                const sim = computeModel(p);
+                const isBreakEven = Math.abs(p - m.breakevenFarmPrice) < 0.05;
+                const isCurrent = Math.abs(p - m.farmPrice) < 0.01 && !isBreakEven;
+                const diff = sim.netSavingsWithCpWhole;
+
+                let rowClass = '';
+                if (isBreakEven) rowClass = 'highlight-breakeven';
+                else if (diff > 0) rowClass = 'highlight-cp';
+
+                return `
+                    <tr class="${rowClass}">
+                        <td>
+                            <strong>${fmt(p)} ฿/กก.</strong>
+                            ${isBreakEven ? '<span class="badge-win badge-even" style="margin-left:6px;">จุดคุ้มทุน</span>' : ''}
+                            ${isCurrent ? '<span class="badge-win" style="background:rgba(14,165,233,0.18);color:#0ea5e9;margin-left:6px;">ราคาปัจจุบัน</span>' : ''}
+                        </td>
+                        <td class="text-right">${fmt(sim.comparableFarmCost)} ฿</td>
+                        <td class="text-right">${fmt(sim.comparableFarmPerKg)} ฿/กก.</td>
+                        <td class="text-right">${fmt(sim.comparableCpCost)} ฿</td>
+                        <td class="text-center">${formatDiffBadge(diff)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('matrix-tbody').innerHTML = rowsHtml;
+        }
+
+        function renderSalesPitchCards(m) {
+            const sel = m.selectedCp;
+            const spread = sel.pricePerKg - m.breakevenFarmPrice;
+
+            const pitches = [
+                {
+                    num: '1',
+                    title: `กติกาจำง่าย "ส่วนต่าง ${fmt(spread, 1)} บาท/กก."`,
+                    body: `ราคา CP รหัส <strong>${sel.sku.code} (${fmt(sel.pricePerKg)} บ./กก.)</strong> จะคุ้มกว่าจ้างเชือดทันทีที่ราคาหมูเป็นหน้าฟาร์มสูงกว่า <strong>${fmt(m.breakevenFarmPrice)} บาท/กก.</strong> เพราะได้น้ำหนักเนื้อซากสุทธิหลังเชือดเต็มเม็ดเต็มหน่วย ไม่ต้องจ่ายเงินซื้อขน กีบ เล็บ และน้ำระเหย (${fmt(m.lossPct, 1)}% หรือ ${fmt(m.lossWt)} กก.)`
+                },
+                {
+                    num: '2',
+                    title: `ตัดภาระต้นทุนแฝง ${fmt(m.fixedOpsCost + m.hiddenTotalCost)} บาท/ตัว`,
+                    body: `จ้างเชือดเองมีค่าขนส่ง ค่าเชือด ค่าน้ำแข็ง <strong>${fmt(m.fixedOpsCost)} บ./ตัว</strong> บวกน้ำหนักหายระหว่างขนส่งและความเสี่ยงซากช้ำ/เครื่องในแตกอีก <strong>${fmt(m.hiddenTotalCost)} บ./ตัว</strong> ขณะที่สั่งหมูซีก CP ส่งตรงถึงหน้าร้านพร้อมตัดแต่งทันที`
+                },
+                {
+                    num: '3',
+                    title: `เลือกสเปกตรงจุด + รับเลือดสดฟรี ${fmt(m.wholePigBloodBonus)} บาท/ตัว`,
+                    body: `หากร้านเน้นขายเนื้อแดงและระบายหัว/เครื่องในช้า แนะนำสั่ง <strong>รหัส 23109455</strong> หรือ <strong>สุกร 1 ซีก 23082165</strong> เพื่อไม่ให้ทุนจมกับชิ้นส่วนรอง พร้อมรับเลือดสดแถมฟรี <strong>2 ถุง/ตัว (1 ถุง/ซีก)</strong> ไปจำหน่ายสร้างกำไรเพิ่มทันที`
+                }
+            ];
+
+            document.getElementById('sales-pitch-grid').innerHTML = pitches.map(p => `
+                <div class="pitch-card">
+                    <span class="pitch-num">${p.num}</span>
+                    <h4 class="pitch-title">${p.title}</h4>
+                    <p class="pitch-body">${p.body}</p>
+                </div>
+            `).join('');
+        }
+
+        // =========================================================================
+        // 4. EVENT HANDLERS
+        // =========================================================================
+        function onInputChange(field, rawVal) {
+            const val = parseFloat(rawVal);
+            if (!isNaN(val) && val >= 0) {
+                state[field] = val;
+                saveState();
+                renderAll();
+            }
+        }
+
+        function adjustField(field, delta) {
+            const current = Number(state[field]) || 0;
+            state[field] = Math.max(0, Number((current + delta).toFixed(2)));
+            saveState();
+            renderAll();
+        }
+
+        function setFarmPrice(price) {
+            state.farmPrice = price;
+            saveState();
+            renderAll();
+        }
+
+        function onYieldPctChange(field, rawVal) {
+            const val = parseFloat(rawVal);
+            if (!isNaN(val) && val >= 0 && val <= 99) {
+                state[field] = val;
+                saveState();
+                renderAll();
+            }
+        }
+
+        function selectCpSku(code) {
+            state.selectedCpCode = code;
+            saveState();
+            renderAll();
+        }
+
+        function onCpPriceChange(rawVal) {
+            const val = parseFloat(rawVal);
+            if (!isNaN(val) && val >= 0) {
+                state.cpPrices[state.selectedCpCode] = val;
+                saveState();
+                renderAll();
+            }
+        }
+
+        function adjustSelectedCpPrice(delta) {
+            const cur = Number(state.cpPrices[state.selectedCpCode]) || 0;
+            state.cpPrices[state.selectedCpCode] = Math.max(0, Number((cur + delta).toFixed(2)));
+            saveState();
+            renderAll();
+        }
+
+        function onCpWeightChange(rawVal) {
+            const val = parseFloat(rawVal);
+            if (!isNaN(val) && val > 0) {
+                state.cpWeights[state.selectedCpCode] = val;
+                saveState();
+                renderAll();
+            }
+        }
+
+        function adjustSelectedCpWeight(delta) {
+            const cur = Number(state.cpWeights[state.selectedCpCode]) || 0;
+            state.cpWeights[state.selectedCpCode] = Math.max(1, Number((cur + delta).toFixed(2)));
+            saveState();
+            renderAll();
+        }
+
+        function onCpBloodBagsChange(rawVal) {
+            const val = parseFloat(rawVal);
+            if (!isNaN(val) && val >= 0) {
+                state.cpBloodBags[state.selectedCpCode] = val;
+                saveState();
+                renderAll();
+            }
+        }
+
+        function adjustSelectedBloodBags(delta) {
+            const cur = Number(state.cpBloodBags[state.selectedCpCode]) || 0;
+            state.cpBloodBags[state.selectedCpCode] = Math.max(0, Math.round(cur + delta));
+            saveState();
+            renderAll();
+        }
+
+        function resetDefaults() {
+            state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            saveState();
+            renderAll();
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            renderAll();
+        }
+
+        // =========================================================================
+        // 5. A4 PRINT MODAL & IPAD INSTALL MODAL
+        // =========================================================================
+        function openPrintModal() {
+            const m = computeModel();
+            const nowStr = new Date().toLocaleDateString('th-TH', {
+                year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+
+            document.getElementById('doc-date').textContent = `วันที่จัดทำ: ${nowStr}`;
+            document.getElementById('doc-farm-basis').textContent = `หมูเป็นหน้าฟาร์ม: ${fmt(m.farmPrice)} บ./กก. (${fmt(m.liveWt)} กก.)`;
+            document.getElementById('doc-cp-basis').textContent = `CP รหัส ${m.selectedCp.sku.code}: ${fmt(m.selectedCp.pricePerKg)} บ./กก.`;
+
+            const cpWins = m.netSavingsWithCpWhole >= -0.01;
+            const absWhole = Math.abs(m.netSavingsWithCpWhole);
+            const absKg = Math.abs(m.netSavingsPerKg);
+
+            document.getElementById('doc-verdict-title').textContent = cpWins
+                ? `แนะนำเลือกซื้อหมูซีก CP รหัส ${m.selectedCp.sku.code} — ประหยัดกว่าจ้างเชือด ${fmt(absWhole)} บาท/ตัว (${fmt(absKg)} บ./กก.)`
+                : `ณ ราคาหมูเป็น ${fmt(m.farmPrice)} บ./กก. จ้างเชือดเองถูกกว่า ${fmt(absWhole)} บาท/ตัว (หากคุมต้นทุนแฝงได้ตามเป้า)`;
+
+            document.getElementById('doc-verdict-detail').textContent =
+                `เทียบสเปกเดียวกัน (${m.selectedCp.sku.includesOffal ? 'รวมหัวและเครื่องใน' : 'เฉพาะเนื้อซาก'}) หลังรวมค่าเชือด/ขนส่ง/ต้นทุนแฝง ${fmt(m.fixedOpsCost + m.hiddenTotalCost)} บ. และหักของแถมเลือดสดฟรี ${fmt(m.wholePigBloodBonus)} บ.`;
+            document.getElementById('doc-breakeven').textContent = `${fmt(m.breakevenFarmPrice)} บ./กก.`;
+
+            // Populate Document Table 1
+            const c1 = m.cpResults['23109454'];
+            const c2 = m.cpResults['23109455'];
+            const c3 = m.cpResults['23082165'];
+
+            document.getElementById('doc-comp-tbody').innerHTML = `
+                <tr>
+                    <td>เกณฑ์น้ำหนักคิดเงิน</td>
+                    <td class="text-right">หมูเป็น ${fmt(m.liveWt)} กก.<br><span style="font-size:9px;color:#be123c;">(รวมสูญเสีย ${fmt(m.lossWt)} กก.)</span></td>
+                    <td class="text-right">หลังเชือดจริง ${fmt(c1.billedWeight)} กก.<br><span style="font-size:9px;color:#059669;">(ไม่มีสูญเสีย 0.00 กก.)</span></td>
+                    <td class="text-right">หลังเชือดจริง ${fmt(c2.billedWeight)} กก.<br><span style="font-size:9px;color:#059669;">(ไม่มีสูญเสีย 0.00 กก.)</span></td>
+                    <td class="text-right">หลังเชือดจริง ${fmt(c3.billedWeight)} / ${fmt(c3.wholeEquivWeight)} กก.<br><span style="font-size:9px;color:#059669;">(ไม่มีสูญเสีย 0.00 กก.)</span></td>
+                </tr>
+                <tr>
+                    <td>ราคาตั้งต้น (บาท/กก.)</td>
+                    <td class="text-right">${fmt(m.farmPrice)} ฿</td>
+                    <td class="text-right">${fmt(c1.pricePerKg)} ฿</td>
+                    <td class="text-right">${fmt(c2.pricePerKg)} ฿</td>
+                    <td class="text-right">${fmt(c3.pricePerKg)} ฿</td>
+                </tr>
+                <tr>
+                    <td>ยอดจ่ายค่าสินค้าตั้งต้น</td>
+                    <td class="text-right">${fmt(m.livePigBaseCost)} ฿</td>
+                    <td class="text-right">${fmt(c1.grossCost)} ฿</td>
+                    <td class="text-right">${fmt(c2.grossCost)} ฿</td>
+                    <td class="text-right">${fmt(c3.grossCost)} / ${fmt(c3.wholeEquivGross)} ฿</td>
+                </tr>
+                <tr>
+                    <td>ค่าเชือด + ขนส่ง + ต้นทุนแฝง</td>
+                    <td class="text-right" style="color:#be123c;font-weight:700;">+${fmt(m.fixedOpsCost + m.hiddenTotalCost)} ฿</td>
+                    <td class="text-right">0.00 ฿</td>
+                    <td class="text-right">0.00 ฿</td>
+                    <td class="text-right">0.00 ฿</td>
+                </tr>
+                <tr>
+                    <td>หักมูลค่าของแถมเลือดสดฟรี</td>
+                    <td class="text-right">0.00 ฿</td>
+                    <td class="text-right" style="color:#059669;font-weight:700;">-${fmt(c1.bonusValue)} ฿ (${c1.unitBloodBags} ถุง)</td>
+                    <td class="text-right" style="color:#059669;font-weight:700;">-${fmt(c2.bonusValue)} ฿ (${c2.unitBloodBags} ถุง)</td>
+                    <td class="text-right" style="color:#059669;font-weight:700;">-${fmt(c3.bonusValue)} / -${fmt(c3.wholeEquivBonus)} ฿</td>
+                </tr>
+                <tr style="background:#fff1f2;font-weight:800;">
+                    <td>ต้นทุนสุทธิรวมหลังหักของแถม</td>
+                    <td class="text-right">${fmt(m.farmTotalOutlay)} ฿<br><span style="font-size:9px;font-weight:500;">(เฉพาะซาก: ${fmt(m.farmCarcassOnlyOutlay)} ฿)</span></td>
+                    <td class="text-right" style="color:#be123c;">${fmt(c1.netCost)} ฿</td>
+                    <td class="text-right" style="color:#be123c;">${fmt(c2.netCost)} ฿</td>
+                    <td class="text-right" style="color:#be123c;">${fmt(c3.netCost)} / ${fmt(c3.wholeEquivNet)} ฿</td>
+                </tr>
+                <tr style="font-weight:800;">
+                    <td>ต้นทุนเฉลี่ยจริงต่อ กก. (บาท/กก.)</td>
+                    <td class="text-right">${fmt(m.farmCombinedPerKg)} ฿/กก. (รวมหัว/เครื่องใน)<br><span style="font-size:9px;font-weight:500;">${fmt(m.farmCarcassOnlyPerKg)} ฿/กก. (เฉพาะเนื้อซาก)</span></td>
+                    <td class="text-right" style="color:#be123c;">${fmt(c1.netPerKg)} ฿/กก.</td>
+                    <td class="text-right" style="color:#be123c;">${fmt(c2.netPerKg)} ฿/กก.</td>
+                    <td class="text-right" style="color:#be123c;">${fmt(c3.netPerKg)} ฿/กก.</td>
+                </tr>
+            `;
+
+            // Populate Document Table 2
+            document.getElementById('doc-matrix-title').textContent =
+                `2. ตารางเปรียบเทียบจุดตัดสินใจซื้อตามราคาหมูเป็นหน้าฟาร์มรายวัน (เทียบ CP ${m.selectedCp.sku.code})`;
+
+            const baseP = Math.round(m.farmPrice);
+            const testPrices = Array.from(new Set([
+                baseP - 4,
+                baseP - 2,
+                m.farmPrice,
+                Number(m.breakevenFarmPrice.toFixed(2)),
+                baseP + 2,
+                baseP + 4,
+                baseP + 6
+            ].filter(p => p >= 20))).sort((a, b) => a - b);
+
+            document.getElementById('doc-matrix-tbody').innerHTML = testPrices.map(p => {
+                const sim = computeModel(p);
+                const diff = sim.netSavingsWithCpWhole;
+                const isEven = Math.abs(diff) < 1;
+                const verdictText = isEven
+                    ? 'จุดคุ้มทุนเท่ากัน'
+                    : (diff > 0 ? `ซื้อ CP ประหยัดกว่า +${fmt(diff)} ฿` : `จ้างเชือดถูกกว่า ${fmt(Math.abs(diff))} ฿`);
+                return `
+                    <tr style="${diff > 0 ? 'background:#fff1f2;' : ''}">
+                        <td><strong>${fmt(p)} ฿/กก.</strong></td>
+                        <td class="text-right">${fmt(sim.comparableFarmCost)} ฿</td>
+                        <td class="text-right">${fmt(sim.comparableFarmPerKg)} ฿/กก.</td>
+                        <td class="text-right">${diff >= 0 ? '+' : '-'}${fmt(Math.abs(diff))} ฿</td>
+                        <td class="text-center" style="font-weight:700;color:${diff > 0 ? '#be123c' : '#059669'};">${verdictText}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('print-modal').classList.add('open');
+        }
+
+        function closePrintModal() {
+            document.getElementById('print-modal').classList.remove('open');
+        }
+
+        function openInstallModal() {
+            document.getElementById('install-modal').classList.add('open');
+        }
+
+        function closeInstallModal() {
+            document.getElementById('install-modal').classList.remove('open');
+        }
+
+        // =========================================================================
+        // 6. PWA ICON & MANIFEST GENERATOR (IPAD STANDALONE SUPPORT)
+        // =========================================================================
+        function setupPwaAssets() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 180;
+                canvas.height = 180;
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                    const grad = ctx.createLinearGradient(0, 0, 180, 180);
+                    grad.addColorStop(0, '#18181b');
+                    grad.addColorStop(1, '#be123c');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, 180, 180);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 44px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('CP', 90, 82);
+                    ctx.font = 'bold 20px sans-serif';
+                    ctx.fillStyle = '#fda4af';
+                    ctx.fillText('COST PRO', 90, 118);
+
+                    const iconUrl = canvas.toDataURL('image/png');
+                    const touchLink = document.getElementById('apple-touch-icon-link');
+                    if (touchLink) touchLink.href = iconUrl;
+
+                    const manifest = {
+                        name: 'CP Carcass Cost Comparator',
+                        short_name: 'CP Cost Pro',
+                        start_url: './',
+                        display: 'standalone',
+                        background_color: '#09090b',
+                        theme_color: '#09090b',
+                        icons: [{ src: iconUrl, sizes: '180x180', type: 'image/png' }]
+                    };
+                    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                    const manifestLink = document.getElementById('pwa-manifest-link');
+                    if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
+                }
+            } catch (e) {}
+        }
+
+        // Close modals on backdrop click
+        document.querySelectorAll('.modal-backdrop').forEach(modal => {
+            modal.addEventListener('click', e => {
+                if (e.target === modal) modal.classList.remove('open');
+            });
+        });
+
+        // Initialize application
+        window.addEventListener('DOMContentLoaded', () => {
+            setupPwaAssets();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
